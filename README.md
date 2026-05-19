@@ -1,5 +1,6 @@
 # Fraud-Pattern-Explainer-for-Junior-Analysts
-<img width="811" height="636" alt="image" src="https://github.com/user-attachments/assets/be672a26-21dd-4eea-ab2d-73c02cf670ac" />
+<img width="1472" height="1580" alt="image" src="https://github.com/user-attachments/assets/5adbc2d4-7a07-4cf4-b09a-280b78f995aa" />
+
 
 ## BFSI
 A payments company's fraud model flags thousands of transactions daily. Junior analysts must review each flag but lack the intuition to interpret model outputs confidently.
