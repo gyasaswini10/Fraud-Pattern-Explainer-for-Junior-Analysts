@@ -1,0 +1,134 @@
+We cant see any kind of errors iņ the sandbox
+U need to check in Jenkins logs to get the errors
+If we have any errors the pipeline will break
+We cant create frontend and backend at the same time
+First you have to develop the backend
+The pipeline will be deployed in the cloud instance
+Once backend works we will get live url. We will use this url to call the frontend
+Use any library which is less than 100mb
+Now the DBIM approach will start
+
+Research on bit bucket, fastapi, 
+How to attach backend to the frontend using fast api
+Backend should also work with CURL also
+Health check needs to be present through CURL
+Log should be saved in log file
+For database u can have only CSV files or u can call external apis for data
+Your api url should match with the instance url endpoint
+For instance url endpoint contact to the trainer
+Unit tests to be done. Use pytest library for testing in python
+Requirements.txt file should be there which contains  all the libraries
+
+For every iteration you should take feedback of the concerned mentor and reiterate the same
+Frameworks are strictly prohibited
+
+Chatbot needs to be there and it should be interactive
+Individual accounts in your tenants are not allowed
+Code structure is also very important. Do only modular type of coding
+All activities should be updated in JIRA.
+Divide project into sprints.
+Add epics or stories for each and everyday in jira.
+We have to follow the same procedure till the end of the project.
+Standup calls will be there to update the status
+Line to Line documentation needs to be present not in repo
+Documentation will not be allowed in Sonar
+If we add any other library the instance will be break
+After every code execution it will take 10 mins to check all the logs after running the pipeline. Once it shows green then u should check in logs.
+Library issue -> pipelines
+Code issues -> Jenkins
+Configuration defined in FastAPI
+Raise a ticket if still the error is not debugged. Before raising a ticket inform the mentor.
+Maintain the folder in the DevOps structure. U must use yaml files
+Any unnecessary files will break the instance.
+Timestamps of login and logout will be tracked
+Create onboarding tutorial for the end user
+Goal: Create a product which is Saleable
+Overall purpose  ->  Product that is saleable
+-----------------------------------------------------------
+Monitoring - login and logouts from sandbox are monitored
+Frameworks are strictly prohibited
+Bitbucket, fastapi, html,css,js, how to attach backend to frontend using fastapi
+The backend should work with (curl) client url too 
+Health check should be present through curl
+All the errors and logs should be saved in logs file
+Deployment logs and development logs needs to be seperate
+Database is not present
+We can use csv, google drives
+Can call external APIs for data
+API url (localhost:8080) should match with the instance url endpoint
+For instance url we need to contact trainer
+Cannot create any kind of instance, only run the instance
+Unit tests need to be done
+For testing in python use pytest library
+Add requirements.txt with all the libraries
+For every iteration take feedback from  consent mentor, re-iterate the same till better product achieved
+Mentor need not be a trainer
+In every frontend chatbots is compulsory and it should be interactive
+Individual accounts in tenants are not allowed to create - will be assigned
+Modular or function based coding is important and only allowed
+All the activity should be updated in jira
+Divide the project into sprints
+Add stories for each and everyday for jira -> jira access will be provided
+Need to follow same procedure till the end
+Standup talks will be present to update the status
+Line to line documentation needs to be present, not in repository
+Maintain different codebase with documentation
+Documentation won't be allowed in sonarc
+Instance breaks if any framework is used
+After every code execution, it takes 10 min to check the logs in python
+If the error is in python library, it shows in direct deployment pipelines
+If the error in url, check manually (Configuration defined in fastAPI)
+If the error in code in python, check in jenkins logs
+Any unecessary files will break the instance - only use files that are executable and related to project
+Raise ticket if issue unresolved - ask the mentor before raising a ticket
+Onboarding tutorial if possible
+
+Only these tech stack allowed
+TECH STACK
+-----------------
+Backend - python (FAST API only)
+Frontend - html, css, plain vanilla js - no next, react
+
+Code structure 
+--------------------
+DevOps file structure needs to be maintained (yaml files)
+Backend, frontend, db folders separate
+
+AI project
+--------------
+Agentic AI not allowed(Agents not permitted)
+Can use concepts only till RAG
+Any library that is below 100mb can be used ( ex: transformers library > 800 mb not allowed) --> suggested
+
+Deployment of LLM is not possible, only use APIs to call LLMs
+Use LLMs
+
+Test inside a devOps environment pipelines in calibo sandbox
+Cannot see any errors in sandbox
+Can see only in Jenkin logs
+If have any issues or errors , the pipeline breaks
+
+Cannot create frontend and backend at a time
+Only after creating frontend and testing it and similarly with the backend then only we can connect both
+The pipeline is deployed in cloud instance
+Once the code works, we get a live url to call the frontend
+Many libraries cannot work in the sandbox trial and error to find out
+
+Then starts the DBIM
+-----------------------------
+Design, usecases , alternatives to our product -> market researching is needed
+20 iterations to reach better product
+Change the backend accordingly
+
+API url (localhost:8080) should match with the instance url endpoint(instance url:8080)
+Add epic stories for each and everyday for jira -> jira access will be provided(for reporting purpose)
+Instance breaks if any other framewdork than menitioned is used
+configuration any unneceary ifles it will break the instance in reposiotry
+try to create user tools
+project should be sellable e anot scalable
+Code structure (should be presnt else sonarque will reject allow only modular and function based coding quality is important
+design , use case ,market research
+10 to 20 dbim iteraitons
+logs to be saved in log file
+delpoymnent and programming logs are separate
+back end need to work with curl (and with health check varies should be present for each api
