@@ -1,4 +1,8 @@
 # Fraud-Pattern-Explainer-for-Junior-Analysts
+
+Website Name: FraudReasoner
+Team Members: 1)Ega Lakshmi Pravalika	2)Goriparthi Bhanu Teja	3)Gurivi Reddy Yasaswini
+
 <img width="1472" height="1580" alt="image" src="https://github.com/user-attachments/assets/5adbc2d4-7a07-4cf4-b09a-280b78f995aa" />
 
 
