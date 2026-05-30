@@ -1,0 +1,27 @@
+# Tasks - FraudReasoner Implementation
+
+- [x] **Phase 1: Database & Backend Foundation (FastAPI)**
+    - [x] Create synthetic fraud CSV database (`app/db/transactions.csv`)
+    - [x] Create dependency config file (`app/server/requirements.txt`)
+    - [x] Build FastAPI server (`app/server/main.py`)
+        - [x] Configure CORS and separate logger systems (`development.log`, `deployment.log`)
+        - [x] Implement health check (`/health`) endpoint
+        - [x] Implement transaction list & detail endpoints (`/api/transactions`)
+        - [x] Implement explainability narrative layer (`/api/explain`)
+        - [x] Implement simple RAG chatbot endpoint (`/api/chat`)
+        - [x] Implement review submission endpoint (`/api/reviews`)
+    - [x] Write unit tests (`app/server/tests/test_main.py`)
+    - [x] Validate backend using `pytest` and `curl` health check
+- [x] **Phase 2: Frontend Design & Development**
+    - [x] Create HTML structure (`app/client/index.html`)
+    - [x] Build CSS design sheet (`app/client/style.css`) using **Premium Walnut Dark** theme colors
+    - [x] Build client logic (`app/client/app.js`)
+        - [x] State management & backend fetching
+        - [x] Dynamic chatbot bubble generation
+        - [x] Step-by-step onboarding walkthrough tutorial
+        - [x] Interactive chart layout (HTML Canvas or simple pure CSS data bars)
+- [x] **Phase 3: DevOps YAML Integration**
+    - [x] Create standard DevOps CI/CD pipeline definition (`app/devops/build-pipeline.yaml`)
+- [x] **Final Polish & Verification**
+    - [x] End-to-end local integration testing
+    - [x] Create walkthrough markdown report

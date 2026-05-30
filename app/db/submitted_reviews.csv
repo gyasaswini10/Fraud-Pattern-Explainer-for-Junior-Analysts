@@ -2,3 +2,5 @@ transaction_id,customer_name,amount,decision,notes,analyst_name,timestamp
 TXN-1001,Eleanor Vance,4500.0,ESCALATE,Escalating Eleanor Vance transaction because device age is only 2 days and country IP location mismatches our profile.,Test Junior Analyst,2026-05-30T14:34:35.414076
 TXN-1001,Eleanor Vance,4500.0,ESCALATE,Escalating Eleanor Vance transaction because device age is only 2 days and country IP location mismatches our profile.,Test Junior Analyst,2026-05-30T14:37:03.385958
 TXN-1001,Eleanor Vance,4500.0,ESCALATE,Escalating Eleanor Vance transaction because device age is only 2 days and country IP location mismatches our profile.,Test Junior Analyst,2026-05-30T14:44:46.977323
+TXN-1001,Eleanor Vance,4500.0,ESCALATE,Escalating Eleanor Vance transaction because device age is only 2 days and country IP location mismatches our profile.,Test Junior Analyst,2026-05-30T14:54:19.027857
+TXN-1001,Eleanor Vance,4500.0,ESCALATE,Escalating Eleanor Vance transaction because device age is only 2 days and country IP location mismatches our profile.,Test Junior Analyst,2026-05-30T14:59:37.521508
