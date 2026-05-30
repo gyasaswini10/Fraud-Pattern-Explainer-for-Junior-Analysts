@@ -1,0 +1,61 @@
+name: FraudReasoner-DevOps-Pipeline
+
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: Build
+    displayName: 'Build and Verify Stage'
+    jobs:
+      - job: BuildBackend
+        displayName: 'Install Dependencies & Validate Backend'
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.11'
+              addToPath: true
+
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -r app/server/requirements.txt
+            displayName: 'Install Pip Requirements'
+
+          - script: |
+              # Run modularity checks and static code validation
+              python -m compileall app/server/
+            displayName: 'Modularity Moduler Verification'
+
+      - job: TestBackend
+        displayName: 'Execute PyTest Unit Suite'
+        dependsOn: BuildBackend
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.11'
+              addToPath: true
+
+          - script: |
+              pip install -r app/server/requirements.txt
+              python -m pytest app/server/tests/ -v
+            displayName: 'Run PyTest'
+
+  - stage: Package
+    displayName: 'Package Frontend and Assets'
+    dependsOn: Build
+    jobs:
+      - job: PackageWeb
+        displayName: 'Package Executable Source files'
+        steps:
+          - script: |
+              echo "Verifying build structure..."
+              test -f app/client/index.html
+              test -f app/client/style.css
+              test -f app/client/app.js
+              echo "Verification successful. Ready for Calibo sandbox container deployment."
+            displayName: 'Verify Executables Integrity'

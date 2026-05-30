@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FraudReasoner - Explain Fraud Flags with Confidence</title>
+  <meta name="description"
+    content="FraudReasoner - Plain-language fraud model explanations that train junior analysts to make better calls.">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Premium Corporate Navigation -->
+  <header>
+    <div class="nav-container">
+      <div class="logo-section">
+        <div class="logo-icon">FR</div>
+        <div>
+          <h2 class="logo-text">FraudReasoner</h2>
+          <p class="logo-tagline">Secure BFSI Coaching Layer</p>
+        </div>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#testimonials">Testimonials</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div>
+        <a href="#contact" class="btn">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section id="home" class="hero">
+    <div class="hero-content">
+      <span class="hero-badge">Explainable AI (XAI) for BFSI</span>
+      <h1>Explain Fraud Flags with Confidence</h1>
+      <p>Plain-language fraud model explanations that train junior analysts to make better, evidence-based manual
+        decisions confidently.</p>
+      <div class="hero-actions">
+        <a href="#services" class="btn">Explore Services</a>
+        <a href="#contact" class="btn btn-secondary">Contact Us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Body Content -->
+  <main class="main-container">
+
+    <!-- About Section -->
+    <section class="info-section">
+      <div class="info-grid">
+        <div class="info-text">
+          <span class="section-label">Empowering Human Judgment</span>
+          <h3>Coaching Humans, Not Replacing Them</h3>
+          <p>A payments company's fraud model flags thousands of transactions daily. Junior analysts must review each
+            flag but lack the intuitive experience to interpret complex mathematical model outputs confidently.</p>
+          <p>FraudReasoner bridges the gap by translating mathematical parameters (risk scores, feature importances)
+            into concise plain-language justifications. The final call remains human-led, preventing anchoring biases
+            while speeding up employee onboarding.</p>
+        </div>
+        <div class="info-visual">
+          <div class="visual-card">
+            <div class="visual-header">
+              <span class="visual-dot red"></span>
+              <span class="visual-dot yellow"></span>
+              <span class="visual-dot green"></span>
+            </div>
+            <div class="visual-body">
+              <div class="visual-alert">
+                <strong>Alert Flagged: TXN-1001</strong>
+                <p>Transaction Amount: $4,500.00</p>
+              </div>
+              <div class="visual-progress-bar">
+                <span>Device Age (2 days)</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 45%;"></div>
+                </div>
+              </div>
+              <div class="visual-progress-bar">
+                <span>Location Mismatch</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 30%;"></div>
+                </div>
+              </div>
+              <p class="visual-quote">"This alert was generated due to a new device session associated with multiple
+                logins."</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="services-section">
+      <div class="section-header">
+        <span class="section-label">Our Capabilities</span>
+        <h2>Services Offered</h2>
+        <p>Premium explainability models built to bring clarity and structure into high-velocity BFSI security
+          environments.</p>
+      </div>
+
+      <div class="services-grid">
+        <!-- Service Card 1 -->
+        <div class="service-card">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+          </div>
+          <h3>Transaction Flag Explanation</h3>
+          <p>Converts mathematical risk scores and complex feature importances into a concise, plain-language narrative
+            describing the key drivers behind each alert.</p>
+        </div>
+
+        <!-- Service Card 2 -->
+        <div class="service-card">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+          <h3>Similar-Case Context & Rates</h3>
+          <p>Adds comparable historical patterns (e.g., "similar cases were fraud 68% of the time") to ground manual
+            review decisions in empirical evidence.</p>
+        </div>
+
+        <!-- Service Card 3 -->
+        <div class="service-card">
+          <div class="service-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <h3>Analyst Training & Review Workflow</h3>
+          <p>Supports junior analysts with consistent, modular reasoning templates, helping reduce uncertainty while
+            keeping the final call strictly human-led.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="testimonials-section">
+      <div class="section-header">
+        <span class="section-label">Success Stories</span>
+        <h2>What Our Clients Say</h2>
+        <p>Coaching modern financial risk groups to make fast, reliable, and analytical manual determinations.</p>
+      </div>
+
+      <div class="testimonials-grid">
+        <!-- Testimonial 1 -->
+        <div class="testimonial-card">
+          <div class="quote-icon">“</div>
+          <p class="quote-text">FraudReasoner made our alerts actionable. New analysts stop guessing and start
+            explaining the same signals our seniors look for.</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">MK</div>
+            <div>
+              <h4>Maya K.</h4>
+              <p>Risk Operations Manager</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="testimonial-card">
+          <div class="quote-icon">“</div>
+          <p class="quote-text">The similar-case context is a game changer for coaching. It speeds up reviews and
+            improves consistency without auto-declining transactions.</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">DR</div>
+            <div>
+              <h4>Daniel R.</h4>
+              <p>Senior Fraud Investigator</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="testimonial-card">
+          <div class="quote-icon">“</div>
+          <p class="quote-text">As a junior analyst, I finally understand what the model is "seeing." The explanations
+            help me learn quickly and argue my decisions clearly.</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">AS</div>
+            <div>
+              <h4>Aisha S.</h4>
+              <p>Junior Fraud Analyst</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+      <div class="contact-card">
+        <div class="contact-header">
+          <span class="section-label" style="color: #EDE7DF;">Get In Touch</span>
+          <h2 style="color: #FFFFFF; margin-bottom: 0.5rem;">Connect with FraudReasoner</h2>
+          <p style="color: #EDE7DF; opacity: 0.8; font-size: 0.95rem; max-width: 500px; margin: 0 auto;">Reach out to
+            our secure operations desk to launch explainability layers within your transaction platform.</p>
+        </div>
+
+        <div class="contact-details-grid">
+          <div class="contact-item">
+            <div class="contact-icon-box">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <h4>Our Address</h4>
+            <p>Manhattan, New York, NY, United States</p>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-icon-box">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <path
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                </path>
+              </svg>
+            </div>
+            <h4>Helpline</h4>
+            <p>999-7777-000</p>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-icon-box">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+            </div>
+            <h4>Secure Email</h4>
+            <p>gyasu2005@gmail.com</p>
+          </div>
+
+          <div class="contact-item">
+            <div class="contact-icon-box">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h4>Working Hours</h4>
+            <p>Mon-Fri - 08:00-19:00 EST</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Corporate Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-info">
+        <h4>FraudReasoner &copy; 2026</h4>
+        <p>Premium explainable AI training solution built for secure banking and mobile money reviews.</p>
+      </div>
+      <div class="footer-nav">
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#testimonials">Testimonials</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-copy">
+        Developed in Calibo DevOps Sandbox. Strictly complies with secure HTML, CSS, and modular layout guidelines.
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

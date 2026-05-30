@@ -1,0 +1,11 @@
+id,customer_name,amount,type,device_age_days,failed_logins,ip_country_mismatch,risk_score,primary_flag,feature_importances,similarity_rate,is_fraud,transaction_time
+TXN-1001,Eleanor Vance,4500.00,Transfer,2,3,Yes,87,New Device Mismatch & High Amount,"{""device_age_days"": 0.45, ""ip_country_mismatch"": 0.30, ""amount"": 0.15, ""failed_logins"": 0.10}",82,1,2026-05-30 14:10:22
+TXN-1002,Marcus Chen,120.00,Cash-Out,120,0,No,15,Low Risk Transaction,"{""amount"": 0.40, ""device_age_days"": 0.30, ""failed_logins"": 0.20, ""ip_country_mismatch"": 0.10}",3,0,2026-05-30 14:15:45
+TXN-1003,Sarah Jenkins,8900.00,Transfer,5,1,Yes,78,IP Location Anomaly,"{""ip_country_mismatch"": 0.50, ""amount"": 0.30, ""device_age_days"": 0.15, ""failed_logins"": 0.05}",68,1,2026-05-30 14:22:11
+TXN-1004,David Patel,650.00,Payment,0,4,No,62,Failed Login Spike on New Device,"{""failed_logins"": 0.55, ""device_age_days"": 0.30, ""amount"": 0.10, ""ip_country_mismatch"": 0.05}",59,0,2026-05-30 14:35:00
+TXN-1005,Sophia Alvarez,12500.00,Transfer,450,0,Yes,71,Unusually Large Foreign Transfer,"{""amount"": 0.60, ""ip_country_mismatch"": 0.30, ""device_age_days"": 0.07, ""failed_logins"": 0.03}",74,1,2026-05-30 14:48:19
+TXN-1006,James Sterling,350.00,Cash-Out,1,2,Yes,65,Suspicious Velocity & Device Change,"{""device_age_days"": 0.40, ""ip_country_mismatch"": 0.30, ""failed_logins"": 0.20, ""amount"": 0.10}",61,1,2026-05-30 14:52:03
+TXN-1007,Emily Watson,95.00,Payment,730,0,No,8,Routine Card Payment,"{""amount"": 0.50, ""device_age_days"": 0.30, ""failed_logins"": 0.15, ""ip_country_mismatch"": 0.05}",1,0,2026-05-30 15:01:10
+TXN-1008,Li Wei,15000.00,Transfer,14,5,No,84,Rapid Failed Logins & High Volume,"{""failed_logins"": 0.45, ""amount"": 0.35, ""device_age_days"": 0.15, ""ip_country_mismatch"": 0.05}",79,1,2026-05-30 15:11:44
+TXN-1009,Grace O'Malley,2800.00,Payment,3,0,No,42,Moderate Risk New Account Activity,"{""device_age_days"": 0.50, ""amount"": 0.35, ""failed_logins"": 0.10, ""ip_country_mismatch"": 0.05}",32,0,2026-05-30 15:20:55
+TXN-1010,Carlos Santana,5200.00,Cash-Out,8,2,Yes,80,Suspicious Large Cash-Out Pattern,"{""amount"": 0.40, ""ip_country_mismatch"": 0.30, ""device_age_days"": 0.20, ""failed_logins"": 0.10}",76,1,2026-05-30 15:32:01
