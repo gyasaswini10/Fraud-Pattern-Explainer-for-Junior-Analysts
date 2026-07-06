@@ -1,0 +1,278 @@
+FraudReasoner — Professional Theme System
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+TABLE OF CONTENTS
+─────────────────
+1. Brand Colors
+2. Neutral Colors
+3. Semantic Colors
+4. Typography System
+5. Spacing Scale
+6. Border Radius
+7. Shadows
+8. Component Styles
+9. Layout System
+10. Interactive States
+11. Accessibility Standards
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+1. BRAND COLORS
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+Primary Blue
+  Base     #2563EB  (Royal Blue - Primary actions, links, brand identity)
+  Light    #3B82F6  (Lighter variant for hover states)
+  Dark     #1D4ED8  (Darker variant for pressed states)
+  Pale     #DBEAFE  (Background accents, subtle highlights)
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+2. NEUTRAL COLORS
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+White Scale
+  White    #FFFFFF  (Primary background, cards)
+  OffWhite #F8FAFC  (Secondary backgrounds, sections)
+  Gray50   #F9FAFB  (Subtle backgrounds)
+
+Gray Scale
+  Gray100  #F3F4F6  (Borders, dividers)
+  Gray200  #E5E7EB  (Light borders)
+  Gray300  #D1D5DB  (Placeholder text)
+  Gray400  #9CA3AF  (Disabled text, icons)
+  Gray500  #6B7280  (Secondary text)
+  Gray600  #4B5563  (Body text)
+  Gray700  #374151  (Headings, emphasis)
+  Gray800  #1F2937  (Dark headings)
+  Gray900  #111827  (Primary text, high contrast)
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+3. SEMANTIC COLORS
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+Success
+  Green    #10B981  (Success messages, positive indicators)
+  Light    #D1FAE5  (Success backgrounds)
+
+Warning
+  Amber    #F59E0B  (Warnings, caution states)
+  Light    #FEF3C7  (Warning backgrounds)
+
+Error
+  Red      #EF4444  (Errors, destructive actions)
+  Light    #FEE2E2  (Error backgrounds)
+
+Info
+  Cyan     #06B6D4  (Information, neutral messages)
+  Light    #CFFAFE  (Info backgrounds)
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+4. TYPOGRAPHY SYSTEM
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+Font Families
+  Primary     Inter, system-ui, -apple-system, sans-serif
+  Monospace   'JetBrains Mono', 'Fira Code', monospace
+  Heading     Inter, system-ui, -apple-system, sans-serif
+
+Font Sizes
+  XS          12px  (Captions, labels)
+  SM          14px  (Body text, buttons)
+  Base        16px  (Default body)
+  LG          18px  (Emphasized text)
+  XL          20px  (Small headings)
+  2XL         24px  (Section headings)
+  3XL         30px  (Page titles)
+  4XL         36px  (Hero headings)
+  5XL         48px  (Display headings)
+
+Font Weights
+  Regular     400  (Body text)
+  Medium      500  (Emphasis)
+  Semibold    600  (Headings, buttons)
+  Bold        700  (Strong headings)
+
+Line Heights
+  Tight       1.25  (Headings)
+  Normal      1.5   (Body text)
+  Relaxed     1.75  (Long-form content)
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+5. SPACING SCALE
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+  0    0px      (None)
+  1    4px      (XXS - Tight spacing)
+  2    8px      (XS - Compact spacing)
+  3    12px     (SM - Default spacing)
+  4    16px     (MD - Standard spacing)
+  5    20px     (LG - Comfortable spacing)
+  6    24px     (XL - Section spacing)
+  8    32px     (2XL - Large sections)
+  10   40px     (3XL - Major sections)
+  12   48px     (4XL - Container padding)
+  16   64px     (5XL - Page margins)
+  20   80px     (6XL - Hero spacing)
+  24   96px     (7XL - Extra large spacing)
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+6. BORDER RADIUS
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+  None      0px    (Sharp edges, dividers)
+  SM        4px    (Small elements, tags)
+  Base      8px    (Cards, buttons, inputs)
+  MD        12px   (Larger cards, modals)
+  LG        16px   (Hero cards, featured sections)
+  XL        24px   (Special containers)
+  Full      9999px (Pills, badges, circular elements)
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+7. SHADOWS
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+  XS        0 1px 2px rgba(0, 0, 0, 0.05)     (Subtle elevation)
+  SM        0 1px 3px rgba(0, 0, 0, 0.1)      (Cards, buttons)
+  Base      0 4px 6px rgba(0, 0, 0, 0.1)      (Elevated cards)
+  MD        0 10px 15px rgba(0, 0, 0, 0.1)   (Modals, dropdowns)
+  LG        0 20px 25px rgba(0, 0, 0, 0.15)  (Hero elements)
+  XL        0 25px 50px rgba(0, 0, 0, 0.25)  (Floating elements)
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+8. COMPONENT STYLES
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+Buttons
+  Primary
+    Background:  #2563EB
+    Text:        #FFFFFF
+    Hover:       #1D4ED8
+    Active:      #1E40AF
+    Border:      None
+    Radius:      8px
+    Padding:     12px 24px
+    Font:        14px Semibold
+
+  Secondary
+    Background:  #FFFFFF
+    Text:        #2563EB
+    Border:      2px solid #2563EB
+    Hover:       #DBEAFE
+    Radius:      8px
+    Padding:     12px 24px
+    Font:        14px Semibold
+
+  Ghost
+    Background:  Transparent
+    Text:        #2563EB
+    Hover:       #DBEAFE
+    Border:      None
+    Radius:      8px
+    Padding:     12px 24px
+    Font:        14px Semibold
+
+Cards
+  Background:  #FFFFFF
+  Border:      1px solid #E5E7EB
+  Radius:      12px
+  Shadow:      0 4px 6px rgba(0, 0, 0, 0.1)
+  Padding:     24px
+
+Inputs
+  Background:  #FFFFFF
+  Border:      1px solid #D1D5DB
+  Radius:      8px
+  Padding:     12px 16px
+  Font:        14px Regular
+  Focus:       Border #2563EB, Shadow 0 0 0 3px rgba(37, 99, 235, 0.1)
+
+Navigation
+  Background:  #FFFFFF
+  Border:      1px solid #E5E7EB (bottom)
+  Height:      64px
+  Logo:        24px Bold
+  Links:       14px Medium, #374151
+  Active:      #2563EB
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+9. LAYOUT SYSTEM
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+Container Widths
+  SM        640px   (Mobile)
+  MD        768px   (Tablet)
+  LG        1024px  (Desktop)
+  XL        1280px  (Large desktop)
+  2XL       1536px  (Wide screens)
+
+Grid System
+  Columns:  12
+  Gap:      24px
+  Max Width: 1280px
+
+Section Spacing
+  Vertical:  64px between sections
+  Horizontal: 24px padding on mobile, 48px on desktop
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+10. INTERACTIVE STATES
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+Hover
+  Buttons:    Darken by 10%
+  Links:      Underline, color shift to #1D4ED8
+  Cards:      Shadow increases to MD
+  Inputs:     Border color #3B82F6
+
+Focus
+  Outline:    2px solid #2563EB
+  Offset:     2px
+  Shadow:     0 0 0 3px rgba(37, 99, 235, 0.1)
+
+Active/Pressed
+  Buttons:    Darken by 15%
+  Scale:      0.98 transform
+
+Disabled
+  Opacity:    0.5
+  Cursor:     not-allowed
+  Pointer:    events none
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+11. ACCESSIBILITY STANDARDS
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+
+Color Contrast
+  Text on White:    Minimum 4.5:1 (WCAG AA)
+  Large Text:       Minimum 3:1 (WCAG AA)
+  UI Components:    Minimum 3:1 (WCAG AA)
+
+Focus Indicators
+  Visible:          Always visible on keyboard navigation
+  Color:            #2563EB
+  Width:            2px minimum
+
+Typography
+  Line Height:      Minimum 1.5 for body text
+  Font Size:        Minimum 14px for body text
+  Character Width:  Maximum 80 characters per line
+
+Motion
+  Preferences:      Respect prefers-reduced-motion
+  Duration:         Under 200ms for micro-interactions
+  Easing:           ease-out for natural feel
+
+
+═════════════════════════════════════════════════════════════════════════════════════════════════════
+END OF THEME SPECIFICATION
+═════════════════════════════════════════════════════════════════════════════════════════════════════

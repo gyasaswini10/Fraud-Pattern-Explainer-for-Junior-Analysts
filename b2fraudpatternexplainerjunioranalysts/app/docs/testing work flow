@@ -1,0 +1,74 @@
+# End-to-End Testing Workflow for FraudReasoner Portals
+
+Follow these exact steps to test the newly fixed synchronization and queue filters across the Junior Analyst, Senior Analyst, and Bank Operations portals. 
+
+## Preparation
+1. Ensure your backend server is running (`uvicorn main:app --port 9000 --reload` or equivalent).
+2. Open the main portal page in your browser at `http://localhost:9000/`.
+
+---
+
+## Phase 1: Junior Analyst Escalation
+1. **Login:** Click the "Junior Analyst" card.
+2. **Claim a Case:**
+   - Go to the **Global Queue** tab.
+   - Click **Claim** on any transaction (Note the Transaction ID, e.g., `TXN-...`).
+3. **Investigation:**
+   - Click **Investigate** on the transaction you just claimed.
+   - You should see the detailed case view. 
+4. **Submit Recommendation:**
+   - In the "Analyst Recommendation" dropdown, select **Escalate to Senior**.
+   - Fill out the **Justification notes** with this exact text:
+     - *"Customer history shows typical low-volume domestic usage, but this transaction is a high-value international transfer with a known risky IP. Device age is suspiciously low. Escalate to senior for potential freeze."*
+   - Under "Evidence Checklist," check the first two boxes.
+   - Under "Action Requests," select **Recommend SAR Filing** and **Request Customer Notification**.
+   - Click the **Submit Assessment** button.
+5. **Verify Local History:**
+   - Click the **Escalation History** tab on your dashboard. 
+   - Verify that your transaction appears here (this confirms the history backend fix).
+6. **Log Out:** Click the Logout button in the bottom left.
+
+---
+
+## Phase 2: Senior Analyst Review
+1. **Login:** Click the "Senior Analyst" card.
+2. **Find Escalated Case:**
+   - Go to the **Escalated Cases** tab.
+   - Locate the exact Transaction ID you escalated from the Junior portal.
+3. **Verify Synced Data:**
+   - Click **Investigate** on the case.
+   - **Crucial Check:** Scroll down to look for the Junior Analyst's notes, checklists, and recommended actions. If these are visible, the **transaction_service.py merge fix is working perfectly!**
+4. **Approve & Send to Bank Ops:**
+   - In the "Senior Authorization" section, enter the justification note:
+     - *"Confirmed junior's findings. Account takeover suspected. Proceeding with account freeze."*
+   - Check the box for **Request Account Freeze from Bank Ops**.
+   - Click **Approve junior's call**.
+   - This action will push the case status directly to `ESCALATED TO BANK OPS`.
+5. **Verify Senior History:**
+   - Click the **Completed Reviews** tab on the left sidebar.
+   - Verify your transaction appears here, proving the senior history audit trail works.
+6. **Log Out:** Click the Logout button.
+
+---
+
+## Phase 3: Bank Operations Execution
+1. **Login:** Open the **Banking Operations** portal (or click its card).
+2. **Verify Queue Filter:**
+   - On the Bank Ops dashboard, look at the **Active Queue** tab.
+   - Verify that you no longer see 50+ "Approved" or "Completed" transactions. 
+   - You should only see a small number of items that require strict action (this confirms the **Bank Ops filter fix**).
+3. **Verify Data Context in Approvals:**
+   - Click the **Action Approvals** tab at the top.
+   - Find the transaction you just escalated from the Senior portal.
+   - Look directly below the row: You will see the **Junior Analyst Notes** and **Senior Analyst Notes** seamlessly integrated into the view for full context.
+4. **Execute Action & Verify Release:**
+   - Click the **Approve** button on that row.
+   - Verify that the page refreshes and the transaction instantly disappears from the actionable queue, proving the **Bank Ops Release backend mutation** works.
+5. **Verify Frozen Ledger:**
+   - Click the **Frozen Accounts** tab at the top.
+   - Verify that the account you just took action on appears in this ledger as successfully frozen.
+6. **Log Out.**
+
+---
+
+**Success!** If you can successfully pass a single transaction through all three portals with the notes and statuses preserved—and finally released correctly—the data syncing and workflow roles are 100% operational.

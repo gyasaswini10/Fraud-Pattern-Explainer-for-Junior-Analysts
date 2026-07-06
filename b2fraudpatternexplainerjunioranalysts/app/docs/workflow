@@ -1,0 +1,935 @@
+1. The Missing Customer Journey (The Trigger)
+The Truth: Right now, the workflow has no start line. Analysts are just looking at a prepopulated database. You can't actually feel the ML model blocking a transaction.
+The Fix: Build a simple customer_portal.html screen. Let a user type in an amount and hit "Transfer Funds". The screen should show a spinner, hit the ML endpoint, and throw a red modal saying: "Security Alert: Transaction Blocked. Please wait while an analyst reviews your request." This creates a true, closed-loop simulation.
+2. The Static, "Dead" Dashboard (The Lag)
+The Truth: The Analyst Dashboard is static. If a new transaction comes in, or if a Senior Analyst resolves a case, the Junior Analyst won’t know unless they manually hit refresh or toggle the dropdown. It lacks the pulse of a live operations center.
+The Fix: The frontend needs to auto-poll (setInterval) the /api/transactions/queue endpoint every 3 seconds, or ideally use WebSockets. When a new transaction is flagged by the customer, it should instantly slide into the Junior's queue with a notification "ping" sound. When a Senior resolves an escalated case, it should dynamically fade out of the queue in real-time.
+3. The Clunky Role-Switching (The Illusion)
+The Truth: Changing roles via a dropdown menu at the top of the screen ruins the immersion. Real systems don't let you just click a button to become a Senior Analyst or Bank Ops.
+The Fix: Remove the dropdown entirely and build a mock login.html screen. Force the user to log in as a specific persona (e.g., junior_dev vs senior_lead). Store that persona in localStorage and strictly lock the UI so they only see their specific tools. If they want to see the Senior queue, they have to physically log out and log back in as a Senior.
+4. The "Black Hole" Escalation (The Disconnect)
+The Truth: When a Junior Analyst clicks "Escalate", the transaction simply vanishes from their screen. They get a generic "Success" message, but they have no idea if the Senior Analyst ever looked at it or what the final outcome was.
+The Fix: Add an "Activity Log" or "My Cases" panel to the Junior Dashboard. When they escalate a case, it shouldn't just vanish; it should move to their Activity Log with a yellow Pending Senior badge. When the Senior Analyst finally resolves it on their end, that badge should automatically turn green Approved on the Junior's screen so they get feedback on their work.
+5. The LLM Chat is Synchronous (The Wait)
+The Truth: When you ask the AI Assistant a question, the UI freezes for a few seconds while it waits for the entire block of text to generate.
+The Fix: Even within the sandbox, the /api/chat route should be upgraded to stream the response back chunk-by-chunk using Server-Sent Events (SSE). This gives the interactive, real-time "typing" effect you see in modern AI tools like ChatGPT or Claude.
+Summary: The architecture is structurally sound, but the user experience needs to be connected. By adding a live Customer Trigger, auto-refreshing queues, a real mock-login, and cross-role visibility, the app will instantly transform from a static dashboard into a highly interactive, real-time war room.
+# Customer Portal Architecture (Customer Side Only)
+
+## 1. Customer Login
+
+Customers should **not login using account number only**, because anyone knowing the account number can access the account.
+
+We will create a separate `customers` table containing:
+
+* customer_id
+* customer_name
+* email
+* password
+* account_number
+* phone_number
+* balance
+
+Customers will login using:
+
+```text
+Email + Password
+```
+
+---
+
+# 2. Customer Dashboard
+
+After successful login, fetch the customer's account number and display:
+
+### Account Balance
+
+Example:
+
+```text
+₹52,000
+```
+
+### Recent Transactions
+
+Like PhonePe or Google Pay:
+
+```text
+20 Jun 2026
+→ ACC777777
+₹8,500
+
+18 Jun 2026
+← ACC456789
+₹5,000
+
+15 Jun 2026
+→ ACC098765
+₹15,000
+```
+
+Transactions are fetched from DataSet where:
+
+* from_account_number = customer's account number
+  OR
+* to_account_number = customer's account number
+
+---
+
+# 3. Transfer Money
+
+Customer enters:
+
+* To Account Number
+* Amount
+* Payment Type
+
+Example:
+
+```text
+To Account : ACC9701082207
+Amount : ₹50,000
+Payment Type : UPI
+```
+
+When the customer clicks **Send Money**, a new transaction record is created.
+
+---
+
+# 4. Fraud Detection
+
+Every new transaction is sent to the ML model.
+
+The model uses features already present in our dataset such as:
+
+* Amount
+* Customer Age
+* Income
+* Credit Score
+* Device Information
+* Velocity Features
+* Failed Logins
+* Foreign Request
+* etc.
+
+The model predicts:
+
+```text
+Risk Score = 92
+Primary Flag = Ring Pattern
+```
+
+---
+
+# 5. Customer View During Fraud Review
+
+Customers should NOT see:
+
+❌ Risk Score
+
+❌ SHAP explanations
+
+❌ Feature importance
+
+❌ Fraud pattern details
+
+❌ LLM explanations
+
+These are internal banking details.
+
+Customers should only see:
+
+### Transaction Successful
+
+or
+
+### Transaction Under Review
+
+Example:
+
+```text
+Transaction ID: TXN20260045
+
+Status:
+Under Review
+
+Expected Resolution:
+15 minutes
+```
+
+---
+
+# 6. My Alerts Page
+
+Customers can view the status of flagged transactions.
+
+Example:
+
+```text
+TXN20260045
+
+Amount: ₹50,000
+
+Status:
+Under Review
+```
+
+or
+
+```text
+Status:
+Approved
+```
+
+or
+
+```text
+Status:
+Blocked
+```
+
+---
+
+# 7. Raise Dispute
+
+If the customer did not authorize a transaction, they can report it.
+
+Example:
+
+```text
+Transaction ID: TXN20260045
+
+Message:
+"I did not authorize this transaction."
+```
+
+This creates a dispute request for the fraud team.
+
+---
+
+# Customer Side Workflow
+
+```text
+Customer Login
+       ↓
+Dashboard
+       ↓
+Transfer Money
+       ↓
+Transaction Created
+       ↓
+ML Fraud Detection
+       ↓
+If Normal
+     ↓
+Transaction Successful
+
+If Suspicious
+     ↓
+Transaction Under Review
+     ↓
+Customer Can Track Status
+     ↓
+Raise Dispute (if required)
+```
+
+This covers everything needed from the **customer side** while keeping fraud analysis and investigation hidden from customers, just like in real banking applications.
+# FraudReasoner — Build Specification for Claude Code
+
+This document is a complete, ready-to-use build brief. Paste it directly into Claude Code as the project brief, or feed it section by section as you build.
+
+---
+
+## 1. Project overview
+
+FraudReasoner is a multi-role fraud review platform. A customer's transfer gets scored by a trained XGBoost model, explained by SHAP, translated into plain language by Claude, routed to the right analyst, escalated when needed, and resolved with a full audit trail. Customers can also raise disputes for mistaken or wrong-amount transfers through a PhonePe-style support center.
+
+**Five roles:** customer, fraud_manager, junior_analyst, senior_analyst, bank_ops
+
+---
+
+## 2. Tech stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Database, Auth, RLS, Realtime, Storage | Supabase (Postgres) | Removes hand-rolled JSON file logic, session handling, and access control |
+| ML inference + SHAP | FastAPI (Python) | Only Python can load the XGBoost `.pkl` model |
+| Explanation generation | Claude API via httpx | Reliable structured text, no SDK overhead |
+| Similarity search ("Similar Cases") | Hugging Face Inference API (hosted, not local) + Supabase `pgvector` | Real semantic similarity without loading torch/sentence-transformers locally — keeps runtime under the sandbox library size limit |
+| Frontend | One static shell: `index.html` + `app.js` + `style.css`, vanilla JS, no build step | Matches sandbox constraints, avoids 5x duplicate portal builds |
+| Fonts | Fraunces, Inter, JetBrains Mono via Google Fonts CDN `<link>` tag | Zero install footprint — loaded directly in `index.html`, no npm/build dependency |
+
+**Critical sandbox constraint Claude Code must respect:** Runtime libraries must stay under 100MB total. Do NOT install `torch`, `sentence-transformers`, or any local embedding model. All Hugging Face usage must go through the hosted Inference API via plain `httpx` calls — exactly like calling Claude. Model training happens locally only; only `fraud_model.pkl` and `label_encoders.pkl` cross into the deployed app.
+
+---
+
+## 3. Database schema (Supabase / Postgres)
+
+```sql
+-- Enable pgvector for similarity search
+create extension if not exists vector;
+
+create table profiles (
+  id uuid primary key references auth.users,
+  role text check (role in ('customer','fraud_manager','junior_analyst','senior_analyst','bank_ops')),
+  full_name text,
+  senior_eligible boolean default false,
+  created_at timestamptz default now()
+);
+
+create table customers (
+  id uuid primary key references profiles(id),
+  account_number text unique,
+  balance numeric default 0
+);
+
+create table transactions (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid references customers(id),
+  amount numeric,
+  type text,                      -- Wire / UPI / Card / Cash-Out
+  model_features jsonb,           -- the 30 NeurIPS BAF features
+  risk_score numeric,
+  severity text,                  -- Low / Medium / High
+  shap_top_features jsonb,
+  state text default 'PENDING',   -- see lifecycle in section 7
+  created_at timestamptz default now()
+);
+
+create table assignments (
+  id uuid primary key default gen_random_uuid(),
+  transaction_id uuid references transactions(id),
+  analyst_id uuid references profiles(id),
+  assigned_at timestamptz default now()
+);
+
+create table reviews (
+  id uuid primary key default gen_random_uuid(),
+  transaction_id uuid references transactions(id),
+  analyst_id uuid references profiles(id),
+  decision text,
+  notes text,
+  created_at timestamptz default now()
+);
+
+create table disputes (
+  id uuid primary key default gen_random_uuid(),
+  transaction_id uuid references transactions(id),
+  customer_id uuid references customers(id),
+  reason text check (reason in ('wrong_amount','wrong_recipient','not_me','other')),
+  description text,
+  status text default 'OPEN',     -- OPEN / IN_REVIEW / REVERSAL_APPROVED / REJECTED / RESOLVED
+  assigned_to uuid references profiles(id),
+  created_at timestamptz default now()
+);
+
+create table account_holds (
+  id uuid primary key default gen_random_uuid(),
+  transaction_id uuid references transactions(id),
+  status text,                    -- HELD / RELEASED / REVERSED
+  reason text,                    -- 'confirmed_fraud' or 'dispute_reversal'
+  executed_by uuid references profiles(id),
+  executed_at timestamptz
+);
+
+create table compliance_exports (
+  id uuid primary key default gen_random_uuid(),
+  transaction_id uuid references transactions(id),
+  file_url text,
+  generated_at timestamptz default now()
+);
+
+create table training_scenarios (
+  id uuid primary key default gen_random_uuid(),
+  scenario_data jsonb,
+  correct_score numeric,
+  correct_severity text
+);
+
+create table system_rules (
+  id uuid primary key default gen_random_uuid(),
+  high_threshold numeric default 0.7,
+  medium_threshold numeric default 0.4,
+  updated_by uuid,
+  updated_at timestamptz
+);
+
+create table audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  actor_id uuid,
+  role text,
+  action text,
+  from_state text,
+  to_state text,
+  created_at timestamptz default now()
+);
+
+-- For semantic "Similar Cases" search via Hugging Face embeddings
+create table case_embeddings (
+  transaction_id uuid primary key references transactions(id),
+  embedding vector(384)            -- matches all-MiniLM-L6-v2 output size
+);
+```
+
+**Row-Level Security policies (enforced at the database, not just app code):**
+
+```sql
+alter table transactions enable row level security;
+alter table disputes enable row level security;
+
+create policy "customer sees own transactions" on transactions
+  for select using (customer_id = auth.uid());
+
+create policy "junior sees only assigned transactions" on transactions
+  for select using (
+    exists (select 1 from assignments
+            where assignments.transaction_id = transactions.id
+            and assignments.analyst_id = auth.uid())
+  );
+
+create policy "fraud_manager and senior_analyst see all" on transactions
+  for select using (
+    exists (select 1 from profiles
+            where profiles.id = auth.uid()
+            and profiles.role in ('fraud_manager','senior_analyst','bank_ops'))
+  );
+
+create policy "customer sees own disputes" on disputes
+  for select using (customer_id = auth.uid());
+```
+
+---
+
+## 4. Lifecycle state machine
+
+```
+PENDING
+  -> UNDER_REVIEW
+  -> LOW_CONCERN | CUSTOMER_VERIFICATION_REQUIRED | ESCALATED
+  -> APPROVED | CONFIRMED_FRAUD
+  -> [if CONFIRMED_FRAUD] ACCOUNT_HELD -> COMPLIANCE_FILED
+  -> CASE_CLOSED
+```
+
+**Dispute sub-flow (parallel, customer-initiated):**
+
+```
+DISPUTE: OPEN
+  -> IN_REVIEW (assigned to an analyst, same assignment_engine logic)
+  -> REVERSAL_APPROVED | REJECTED
+  -> [if REVERSAL_APPROVED] Bank Ops executes reversal -> RESOLVED
+```
+
+Every state transition writes one row to `audit_logs` — actor, role, from_state, to_state, timestamp.
+
+---
+
+## 5. Assignment engine
+
+```python
+def assign_transaction(txn_id: str, severity: str):
+    analysts = get_active_junior_analysts()
+    if severity == "High":
+        analysts = [a for a in analysts if a["senior_eligible"]]
+    chosen = min(analysts, key=lambda a: get_open_case_count(a["id"]))
+    supabase.table("assignments").insert({
+        "transaction_id": txn_id,
+        "analyst_id": chosen["id"]
+    }).execute()
+```
+
+Disputes use the same function, called on dispute creation instead of transaction scoring.
+
+---
+
+## 6. Restricted chatbot — two enforcement layers
+
+**Layer 1 (database):** RLS already ensures a role can only fetch rows it's entitled to.
+
+**Layer 2 (prompt construction):** Build the Claude context object server-side from only the relevant fields, before any prompt is built:
+
+```python
+def build_chat_context(txn_id: str, role: str):
+    txn = fetch_transaction(txn_id)   # already RLS-scoped
+    if role == "customer":
+        return {"transaction": safe_customer_view(txn)}  # no score, no SHAP
+    if role == "junior_analyst":
+        return {"transaction": txn}                       # only this case
+    if role in ("fraud_manager", "senior_analyst"):
+        return {"transaction": txn, "similar_cases": get_similar_cases(txn_id)}
+```
+
+This makes restriction structural, not a matter of trusting the model to refuse.
+
+---
+
+## 7. Similar Cases — real semantic search via Hugging Face + pgvector
+
+Replaces a flat JSON lookup with genuine similarity search:
+
+```python
+import httpx
+
+HF_API_URL = "https://api-inference.huggingface.co/models/sentence-transformers/all-MiniLM-L6-v2"
+
+async def get_embedding(text: str) -> list[float]:
+    async with httpx.AsyncClient() as client:
+        response = await client.post(
+            HF_API_URL,
+            headers={"Authorization": f"Bearer {HF_API_TOKEN}"},
+            json={"inputs": text},
+            timeout=30.0
+        )
+    return response.json()
+
+async def index_case(txn_id: str, case_summary: str):
+    embedding = await get_embedding(case_summary)
+    supabase.table("case_embeddings").upsert({
+        "transaction_id": txn_id,
+        "embedding": embedding
+    }).execute()
+
+async def get_similar_cases(txn_id: str, top_k: int = 5):
+    # Supabase RPC calling a SQL function using <-> (cosine distance) on pgvector
+    return supabase.rpc("match_similar_cases", {
+        "query_txn_id": txn_id,
+        "match_count": top_k
+    }).execute()
+```
+
+```sql
+create or replace function match_similar_cases(query_txn_id uuid, match_count int)
+returns table (transaction_id uuid, similarity float)
+language sql as $$
+  select b.transaction_id, 1 - (a.embedding <=> b.embedding) as similarity
+  from case_embeddings a, case_embeddings b
+  where a.transaction_id = query_txn_id and b.transaction_id != query_txn_id
+  order by a.embedding <=> b.embedding
+  limit match_count;
+$$;
+```
+
+`case_summary` is a short text built from the transaction's top SHAP features — e.g. "foreign_request high, velocity_24h elevated, new device" — embedded once at scoring time.
+
+---
+
+## 8. UI Design System — professional, modern, mobile-first
+
+This product has two distinct visual contexts that share one token system: the **customer app** (banking-app feel — calm, reassuring, light) and the **analyst consoles** (operations-tool feel — dense, fast-scanning, dark). This split is intentional, not inconsistent: a customer checking a transfer and an analyst triaging 40 cases a day have opposite needs, and real fintech products (banking apps vs. fraud-ops tools like Stripe Radar) make exactly this distinction.
+
+**Signature element — "the Signal Strip."** The whole product's value is turning a black-box score into something a human can read. One visual device carries that idea everywhere it appears: a horizontal segmented bar where each segment is a feature, width encodes magnitude, and a small directional notch shows whether it pushed the score up or down. This same component renders the SHAP breakdown in the Investigation Workspace, the risk gauge's detail view, and — in a simplified single-segment form — the customer's "why was this held" card. One idea, reused with intention, not a different widget per screen.
+
+### Design tokens
+
+```css
+:root {
+  /* Ink (analyst console — dark) */
+  --ink-bg:            #0B1220;
+  --ink-surface:       #131B2E;
+  --ink-border:        #232E47;
+  --ink-text:          #E8EBF2;
+  --ink-text-muted:    #8C97AE;
+
+  /* Paper (customer app — light) */
+  --paper-bg:          #F4F6F8;
+  --paper-surface:     #FFFFFF;
+  --paper-border:      #E1E5EA;
+  --paper-text:        #1B2433;
+  --paper-text-muted:  #5B6678;
+
+  /* Brand accent — used for primary actions, links, focus rings */
+  --accent:            #1C6E8C;
+  --accent-hover:      #15596F;
+
+  /* Severity — distinct from default red/amber/green, but still instantly legible */
+  --severity-low:      #2F9E68;
+  --severity-medium:   #C97A2B;
+  --severity-high:     #C23B3B;
+
+  /* Direction (Signal Strip) */
+  --push-up:           #C97A2B;   /* pushed risk score up */
+  --push-down:         #1C6E8C;   /* pushed risk score down */
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+```
+
+### Typography
+
+| Role | Typeface | Used for |
+|---|---|---|
+| Display | Fraunces | Risk score numerals, dashboard headline metrics, customer balance — used sparingly, never for body text |
+| Body | Inter | All UI text, labels, buttons, descriptions |
+| Data/mono | JetBrains Mono | Transaction IDs, account numbers, timestamps, amounts in tables — visually separates raw data from prose |
+
+```css
+--font-display: "Fraunces", serif;
+--font-body: "Inter", sans-serif;
+--font-data: "JetBrains Mono", monospace;
+```
+
+Type scale (mobile-first, scales up at `md` breakpoint):
+```
+--text-xs: 12px;   --text-sm: 14px;   --text-base: 16px;
+--text-lg: 18px;   --text-xl: 22px;   --text-display: 36px (48px at md+);
+```
+
+### Layout — mobile-first navigation rule
+
+The blueprint's left sidebars are the **desktop** pattern. On mobile, every portal collapses to a bottom tab bar (customer) or a slide-out drawer triggered by a hamburger icon (analyst/ops consoles, since they have 6–8 nav items — too many for a bottom bar).
+
+```
+Mobile (< 768px):
+  Customer        → bottom tab bar, max 4 icons: Home, Transfer, Support, Profile
+  Analyst/Ops      → top bar with hamburger → slide-out drawer with full nav list
+
+Desktop (>= 768px):
+  All roles        → persistent left sidebar, exactly as specified in Chapter 2
+```
+
+Base layout grid: single column, full-width cards on mobile; sidebar (240px fixed) + fluid content area on desktop. No fixed pixel widths inside content — use `max-width` containers with fluid padding (`clamp(16px, 4vw, 32px)`).
+
+### Component direction
+
+- **Cards** (`TransactionCard`, dashboard tiles): `--radius-lg`, 1px border in `--paper-border`/`--ink-border`, no heavy drop shadows — a single soft shadow (`0 1px 3px rgba(0,0,0,0.06)`) max.
+- **RiskGauge**: not a generic circular dial — a horizontal arc from 0 to 1 with a single marker, severity color fill up to the marker position, numeral in `--font-display` above it.
+- **SHAPBars / Signal Strip**: as described above — segmented, directional, magnitude-as-width.
+- **Buttons**: solid `--accent` for primary actions, outline style for secondary, severity colors only ever used for status indicators — never as a button background (avoids "red button = danger" confusion with "High severity = red").
+- **StatusBadge** (transaction/dispute state): small pill, label in sentence case ("Under review", not "UNDER_REVIEW"), color from severity or neutral grey for non-severity states like "Resolved."
+- **Forms** (DisputeForm, RulesEditor): one field per row on mobile, label above input, visible focus ring using `--accent` at 2px — never remove focus outlines.
+
+### Motion — restrained, not decorative
+
+- Transfer status changes (Realtime-driven) animate with a single smooth cross-fade between badge states — no bouncing, no confetti.
+- The Signal Strip's segments animate their width in once on load (200ms ease-out) — communicates "this was computed," not just decoration.
+- Respect `prefers-reduced-motion` — disable all non-essential transitions when set.
+
+### Accessibility floor (non-negotiable, applies to every screen)
+
+- All interactive elements reachable and operable by keyboard, visible focus state on every one.
+- Color is never the only signal — severity always paired with a text label ("High", "Medium", "Low"), not just a colored dot.
+- Minimum tap target 44x44px on mobile.
+- Text contrast meets WCAG AA against both the Ink and Paper backgrounds.
+
+### Writing voice in the UI
+
+- Active voice, plain verbs: "Send money," not "Submit transfer." A button that says "Raise a dispute" leads to a confirmation that says "Dispute raised," not "Your request has been submitted for processing."
+- Empty states are an invitation, not an apology: "No assigned cases yet" with a short next step, not "Sorry, nothing to show."
+- Errors state what happened and what to do, without apologizing or being vague: "This amount exceeds your daily limit. Try a smaller amount or contact support."
+
+---
+
+## 9. Feature spec by role
+
+### Customer Portal
+Sidebar: Home · Transfer Money · Previous Transactions · Help & Support · Profile · Logout
+
+- Live transfer status via Supabase Realtime (Processing -> Under Review -> Cleared)
+- Customer-safe "why was this held" explanation (Claude, no score/SHAP shown)
+- Self-verification OTP flow — auto-clears low-severity holds
+- Spending pattern strip ("5x your typical transfer amount")
+- **Help & Support (new):**
+  - FAQs
+  - Raise a Dispute — select transaction, pick reason (wrong amount / wrong recipient / not me / other), add description
+  - My Tickets — status timeline (Open -> In Review -> Resolved), same visual pattern as transfer status
+  - Support Chat — restricted chatbot scoped only to that customer's own transactions and disputes, can answer "what's the status of my dispute" but nothing about other customers
+- Trusted beneficiaries with "first time sending here" badges
+- Scheduled/recurring transfers
+- Multi-language explanation toggle for Claude's output
+
+### Fraud Manager Portal
+Sidebar: Dashboard · Transactions · High Risk Transactions · Assigned Tasks · Analysts · Disputes Queue · Chatbot · Metrics · Logout
+
+- Cross-case chatbot: "show transactions with risk score > 90", "show today's high-risk transactions"
+- Daily Claude-generated briefing summarizing the case load
+- Assignment reasoning shown inline ("Routed to Analyst B — lowest current load")
+- Analyst workload heatmap and leaderboard
+- Disputes Queue — separate view from fraud cases, same assignment mechanism
+- Weekly trend narrative generated from raw metrics
+
+### Junior Analyst Portal
+Sidebar: Home · Assigned Transactions · Investigation Workspace · Dispute Resolution · Training Mode · Chatbot · Profile · Logout
+
+- Investigation Workspace: Risk Score, SHAP Features, Similar Cases (pgvector), LLM Explanation, restricted Chatbot
+- "Explain like I'm new" complexity toggle
+- Dynamic checklist generated from that case's actual SHAP features, not a static template
+- Dispute Resolution queue — same UI pattern as transaction review, action options: Request Reversal / Need More Info / Reject
+- Training Mode: guess the score before reveal, tracked accuracy scorecard, peer leaderboard
+- "Ask senior" inline comment thread before formal escalation
+
+### Senior Analyst Portal
+Sidebar: Dashboard · Escalated Cases · Dispute Escalations · Chatbot · Reports · Profile · Logout
+
+- Delta narrative: Claude compares junior analyst's notes against the SHAP-based read
+- Override justification drafting (editable, not blank)
+- Pattern clustering summary across recent escalations
+- Approve/reject reversal requests escalated from junior analysts
+
+### Bank Ops Portal
+Sidebar: Dashboard · Account Holds · Reversals Ledger · Compliance Exports · Model Health · System Rules · Audit Logs · Logout
+
+- Execute Hold / Release Hold / Execute Reversal (for approved disputes)
+- Reversals Ledger — tracks money moved back to customers from approved disputes
+- Compliance export: Claude drafts a SAR-style narrative from structured fields, ops reviews and approves
+- Model health narration in plain language ("False positive rate rose 4% this week")
+- System rules editor with impact preview ("Lowering High threshold to 0.6 would reclassify 14 cases")
+- Full audit log search across every role and action
+
+---
+
+## 10. API endpoints (FastAPI)
+
+```
+POST   /transactions/score          # run model + SHAP, write results to Supabase
+POST   /explain/{txn_id}            # role-aware Claude explanation
+POST   /chat/{txn_id}               # restricted chatbot, role-scoped context
+POST   /disputes                    # customer creates a dispute
+POST   /disputes/{id}/resolve       # analyst resolves a dispute
+POST   /holds/{txn_id}/execute      # bank ops executes a hold
+POST   /reversals/{dispute_id}/execute   # bank ops executes a reversal
+POST   /compliance/export/{txn_id}  # generate SAR-style document
+GET    /rules/preview               # impact preview for threshold changes
+POST   /embeddings/index/{txn_id}   # embed + store case summary for similarity search
+```
+
+Auth, row access, and realtime updates are handled directly by Supabase from the frontend — FastAPI is only called for ML/LLM/HF work.
+
+---
+
+## 11. Frontend — shared component list (build once, reuse across all 5 portals)
+
+```
+RoleRouter          # reads Supabase session, renders correct sidebar + views
+Sidebar             # config-driven per role
+TransactionCard
+RiskGauge
+SHAPBars
+SimilarCasesPanel
+ChatbotPanel        # takes a role + txn_id prop, scopes itself accordingly
+ActionPanel         # buttons change based on role config passed in
+StatusBadge         # used for transaction state AND dispute state
+DisputeForm
+TicketTracker
+SupportChat
+TrainingScenarioCard
+ComplianceExportButton
+RulesEditor
+AuditLogTable
+```
+
+---
+
+## 12. Build order
+
+1. Supabase project setup — schema, RLS policies, auth roles
+2. FastAPI: fraud_model.py (predict_proba + SHAP) — already verified locally
+3. FastAPI: llm_client.py + explain_template.py (Claude)
+4. FastAPI: HF embedding client + pgvector similarity function
+5. Frontend shell: RoleRouter, Sidebar, login
+6. Shared components built against mock data
+7. Wire Junior Analyst portal end-to-end (centerpiece — graded most heavily)
+8. Wire Fraud Manager + Customer Portal (including dispute flow)
+9. Wire Senior Analyst + Bank Ops portals
+10. Restricted chatbot scoping across all roles
+11. Training Mode
+12. Test suite (pytest) + Supabase RLS test cases
+13. Deploy, smoke test every role's full flow
+
+---
+
+## 13. Definition of done per phase
+
+- A phase is done when: the relevant Supabase tables exist with RLS enforced, the FastAPI routes for that phase return real (not mocked) data, the frontend view is wired to live Supabase data with Realtime where specified, and at least one full happy-path flow has been manually tested end to end.
+
+---
+
+## 14. Historical reference dataset — `public."DataSet"`
+
+The team already has a real ~3,000-row dataset in Supabase. This is **not** the live `transactions` table from Section 3 — `transactions` holds only real-time customer transfers generated during the demo. `"DataSet"` is the historical reference corpus and powers three things: real `base_rates` (computed from actual `is_fraud` labels instead of invented numbers), the Similar Cases embedding index, and realistic seed data for demo transactions.
+
+**Existing schema:**
+
+```sql
+create table public."DataSet" (
+  transaction_id text, from_account_number text, to_account_number text,
+  transaction_time text, transaction_amount double precision, payment_type text,
+  customer_name text, customer_age bigint, income bigint,
+  account_holder_type text, employment_status text, housing_status text,
+  risk_score double precision, credit_risk_score bigint, primary_flag text,
+  is_fraud bigint, feature_importances jsonb, review_status text,
+  ip_country_mismatch bigint, foreign_request bigint, failed_logins bigint,
+  device_age_days bigint, device_os text, device_fraud_count bigint,
+  velocity_6h double precision, velocity_24h double precision, velocity_4w double precision,
+  similarity_rate bigint, name_email_similarity double precision, zip_count_4w bigint,
+  bank_months_count bigint, has_other_cards bigint, proposed_credit_limit bigint,
+  session_length_in_minutes double precision, reviewed_by text, date_of_review text,
+  balance_before_txn double precision, balance_after_txn double precision, occupation text,
+  num_bank_accounts bigint, num_credit_cards bigint, num_credit_inquiries bigint,
+  payment_behaviour text, credit_utilization_ratio double precision
+);
+```
+
+**Gap:** 17 of the model's 30 required features are present. 13 are missing and must be added before this table can feed `predict_proba`:
+
+```sql
+alter table public."DataSet"
+  add column prev_address_months_count bigint,
+  add column current_address_months_count bigint,
+  add column days_since_request double precision,
+  add column intended_balcon_amount double precision,
+  add column bank_branch_count_8w bigint,
+  add column date_of_birth_distinct_emails_4w bigint,
+  add column email_is_free bigint,
+  add column phone_home_valid bigint,
+  add column phone_mobile_valid bigint,
+  add column source text,
+  add column keep_alive_session bigint,
+  add column device_distinct_emails_8w bigint,
+  add column month bigint;
+```
+
+**Backfill the 13 new columns.** Prefer deriving values logically where possible (e.g. `month` from the existing `transaction_time` column) over pure randomness — only fall back to random distributions for fields with no logical source:
+
+```python
+import random
+from datetime import datetime
+from supabase import create_client
+
+supabase = create_client(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+rows = supabase.table("DataSet").select("transaction_id, transaction_time").execute().data
+
+for row in rows:
+    txn_month = datetime.fromisoformat(row["transaction_time"]).month if row.get("transaction_time") else random.randint(1, 12)
+    update = {
+        "prev_address_months_count":        random.randint(0, 60),
+        "current_address_months_count":     random.randint(0, 60),
+        "days_since_request":               round(random.uniform(0, 5), 2),
+        "intended_balcon_amount":           round(random.uniform(0, 2000), 2),
+        "bank_branch_count_8w":             random.randint(0, 5),
+        "date_of_birth_distinct_emails_4w": random.randint(0, 10),
+        "email_is_free":                    random.choice([0, 1]),
+        "phone_home_valid":                 random.choice([0, 1]),
+        "phone_mobile_valid":               1,
+        "source":                           random.choice(["INTERNET", "TELEAPP"]),
+        "keep_alive_session":               random.choice([0, 1]),
+        "device_distinct_emails_8w":        random.randint(0, 5),
+        "month":                            txn_month,
+    }
+    supabase.table("DataSet").update(update).eq("transaction_id", row["transaction_id"]).execute()
+```
+
+**Naming note:** the capitalized table name requires double quotes in every raw SQL query. Add a lowercase view once, for convenience in the rest of the codebase:
+
+```sql
+create view dataset as select * from public."DataSet";
+```
+
+**Compute real `base_rates` from actual fraud labels** (replaces any invented base-rate numbers entirely):
+
+```python
+def compute_base_rates():
+    rows = supabase.table("DataSet").select("*").execute().data
+    patterns = {}
+    for row in rows:
+        key = build_pattern_key(row)   # join the row's top SHAP-relevant fields, e.g. "foreign_request+velocity_24h+device_os"
+        patterns.setdefault(key, {"fraud": 0, "total": 0})
+        patterns[key]["total"] += 1
+        patterns[key]["fraud"] += row["is_fraud"]
+    return {
+        k: {"fraud_rate": v["fraud"] / v["total"], "sample_size": v["total"]}
+        for k, v in patterns.items()
+    }
+```
+
+**Access pattern:** use the Supabase **service role key**, not the anon key, when reading `"DataSet"` from FastAPI — this is backend reference data shared across all analysts, not a per-customer row, so it should bypass RLS by design rather than have RLS policies written for it.
+
+**What this table is NOT used for:** it never gets exposed directly to the frontend, and it is never written to by the live app — only read from, by the backend, to compute base rates and similarity embeddings.
+just use your own creativity or what just make this workign  check superbase project tables make all logins working and correct model and correct outputs 
+ask queitons if any do not touch git 
+
+no libaries >100mb
+code in main.py and index.html realtes fast api and no react 
+code tempoary ai files in C:\Users\gyasu\Desktop\Case Study 6\Repository bit bucket\b2fraudpatternexplainerjunioranalysts\app\Aitemp_code
+
+he dataset has these distinct primary_flag values from the data: Suspicious Transaction Patterns, Velocity Spike, High Risk Score, Foreign Request, Ring Pattern, Behavioral Anomaly, Device Anomaly, Synthetic Identity Indicator. Every role's work flows from these exact patterns. Here is the complete theoretical picture:
+
+The correct role names
+Rename these for clarity and professionalism:
+Current nameCorrect nameWhyManagerFraud ManagerAlready in your spec, keep itJunior AnalystJunior Fraud AnalystMore preciseSenior AnalystSenior Fraud AnalystMore preciseBank OpsBanking OperationsMatches the Pattern Hub page you builtCustomerCustomerKeep as-is
+The Pattern Intelligence Hub page's three department logins (Fraud Strategy, Banking Operations, Policy & Strategy) are not separate roles — they are views inside the Fraud Manager portal. The Manager logs in once and sees all three tabs.
+
+Where the Pattern Intelligence Hub file lives
+It belongs inside the Fraud Manager portal as a tab called "Pattern Intelligence." Not a separate login, not a separate file. The three department cards (Fraud Strategy / Banking Operations / Policy & Strategy) become three sub-tabs within that one portal section. The file goes in app/Aitemp_code/pattern_hub.html temporarily, then its HTML panels get extracted into the Manager's tab content area inside index.html.
+
+Complete flow: how a transaction travels from Customer to Pattern Analysis
+Customer sends money
+        ↓
+ML model scores it → risk_score + primary_flag assigned
+        ↓
+If risk_score > threshold → transaction goes to PENDING_TRIAGE
+        ↓
+Fraud Manager sees it in Pattern Intelligence tab
+  → grouped by primary_flag (Ring Pattern: 3, Velocity Spike: 7, etc.)
+        ↓
+Fraud Manager assigns to Junior Analyst based on pattern type
+        ↓
+Junior Analyst investigates → LLM explanation loads (already working)
+        ↓
+Junior decides: Approve / Flag / Escalate
+        ↓
+If escalated → Senior Analyst reviews
+        ↓
+Senior decides → Bank Ops executes
+        ↓
+Customer sees outcome: Approved / Under Review / Blocked
+
+Each role — detailed theoretical tasks
+Customer
+What they do today in your dataset: every transaction in the CSV starting with TXN-2026 is a live customer transfer. Bhanu Teja's 12 transactions to the same account in 90 minutes is exactly what triggers "Suspicious Transaction Patterns." The customer never sees any of the primary_flag, risk_score, or feature_importances fields.
+Tasks the Customer portal should handle:
+They log in with email and password, see their account balance and recent transactions in a PhonePe-style feed. When they hit Send Money, the transaction hits the ML model. If review_status stays PENDING_TRIAGE, they see "Transaction Under Review — expected resolution 15 minutes." They can check the My Alerts page to see the status flip from Under Review → Approved or Blocked. If the transaction was not theirs, they raise a dispute by selecting the transaction, choosing a reason (wrong amount / wrong recipient / not me / other), and adding a note. They can track the dispute ticket status. They cannot see risk_score, primary_flag, feature_importances, or any SHAP output.
+What your dataset tells you about the customer profile: Bhanu Teja is a 47-year-old Lawyer, Student status, Rented housing, income ₹19L, payment_behaviour = High_spent_Large_value_payments, velocity_6h = 1, velocity_24h = 1.5. The system correctly flags this as "Suspicious Transaction Patterns" because of repeated small UPI transfers to the same account in rapid succession. The customer would see nothing except "Under Review."
+
+Junior Fraud Analyst
+Already working in your system: When they click Investigate on a task, the LLM explanation loads with the full SHAP context. This is the core of their workflow and it's correctly implemented.
+Theoretical full task list:
+They log in and see their assigned queue only — RLS enforces this, they cannot see cases assigned to other analysts. Each card in the queue shows the transaction ID, amount, primary_flag, and risk_score at a glance. They click Investigate and see the full Investigation Workspace.
+Inside the workspace they read the risk score on the RiskGauge, the SHAP bar chart showing which features drove the score (for Bhanu Teja's case: foreign_request 35%, velocity_6h 25%, device_os 15%, income 15%, days_since_request 10%), the LLM plain-language explanation already working, and the Similar Cases panel (pgvector finds past transactions with the same primary_flag and similar SHAP profile). They fill the dynamic checklist generated from the actual SHAP features — if foreign_request is a top feature, the checklist asks "Did the customer confirm this was an international transaction?" If velocity_6h is top, it asks "Has the customer made this many transactions in 6 hours before?"
+They use the restricted chatbot scoped only to this one transaction to ask questions like "What does a velocity_6h of 12 mean?" or "Is this customer's income consistent with this transaction amount?" The chatbot cannot answer anything about other customers.
+After reviewing, they make one of three decisions: Approve (transaction clears, customer notified), Flag for Customer Verification (OTP or callback required, transaction held), or Escalate to Senior with mandatory notes explaining why. When they escalate, the case moves to their Activity Log with a yellow "Pending Senior" badge. When the Senior resolves it, that badge turns green and they get feedback.
+From your dataset specifically: the Ring Pattern transaction TXN0034BD201877953D (Usha Srinivasan, ₹10,514, risk_score 88, is_fraud = 1, device_fraud_count = 12, velocity_6h = 12.7) would be a Senior-eligible case due to risk score > 70. A senior_eligible junior handles it or it goes straight to Senior.
+
+Senior Fraud Analyst
+Already working in your system: Statistical Insights Dashboard is live.
+Theoretical full task list:
+They see only escalated cases — their queue is not the full transaction list but specifically cases that juniors pushed up. Each escalated case arrives with the junior's notes attached. The Senior's Investigation Workspace shows the delta narrative — Claude compares what the junior analyst wrote in their notes against what the SHAP features actually indicate. If the junior said "low risk, customer likely authorized" but SHAP shows device_fraud_count = 12 and velocity_6h = 12.7, Claude flags the discrepancy.
+They also see the pattern clustering summary — across all escalated cases this week, how many shared the same primary_flag? From your dataset, Ring Pattern has is_fraud = 1 on the cases with device_fraud_count > 5 and velocity_6h > 10. The Senior sees this cluster and can recognize a coordinated attack rather than isolated incidents.
+For each case they draft an override justification — not a blank text box but a pre-filled template from Claude based on the SHAP features, which they edit and confirm. They approve or reject reversal requests escalated from juniors handling dispute cases. They can also approve/reject dispute escalations where a junior reviewed a customer dispute and couldn't reach a decision.
+The Statistical Insights Dashboard shows them: their team's accuracy rate (how often junior decisions matched final outcomes), false positive rate by primary_flag type, average time-to-resolution by pattern, and analyst-level performance (which junior escalates the most, which has the highest accuracy on Ring Pattern cases).
+From your dataset: Synthetic Identity Indicator cases (TXNFFBC6DAAB9DEF984, Meera Bose, is_fraud = 1, bank_months_count = 6, device_fraud_count = 4, name_email_similarity = 0.23, proposed_credit_limit = 485355) are complex enough that they should always route to Senior directly — a senior_eligible flag or a direct-to-senior rule for that primary_flag.
+
+Fraud Manager
+This is where the Pattern Intelligence Hub file belongs. The Manager's portal has two major sections: operational oversight (existing) and Pattern Intelligence (the new tab from your file).
+Pattern Intelligence tab (from your HTML file, integrated here):
+The Fraud Strategy sub-view shows the 8 primary_flag types from your dataset as clickable pattern cards. From the data: Velocity Spike appears in hundreds of rows, Ring Pattern has the highest is_fraud rate among flagged cases, Synthetic Identity Indicator has the highest risk_score average. The Manager sees these ranked by fraud rate and case volume, clicks a pattern to see its SHAP feature breakdown, the LLM explanation of what this pattern means, and the full transaction drill-down table of every transaction currently tagged with that pattern.
+The Assignment panel (missing from the HTML, needs to be added): after viewing a pattern, the Manager sees a table of junior analysts with their current open case count and their pattern_expertise tags. They click "Assign cluster" and all unassigned transactions with that primary_flag go to the best-matched analyst. This is the core task-assignment mechanism. The assignment engine runs: find juniors whose pattern_expertise includes this primary_flag, among those pick the one with the fewest open cases, assign. If no expertise match, fall back to pure load balancing.
+The Trend alert strip: if the same primary_flag appears more than 5 times in the last hour (Bhanu Teja's case — 12 transactions in 90 minutes all tagged "Suspicious Transaction Patterns"), a red banner appears at the top: "Suspicious Transaction Patterns surge — 12 cases from ACC0927914560 in 90 minutes. Consider account hold."
+The Banking Operations sub-view (from your HTML): the 6 action buttons (Send SMS, Send Email, Freeze Accounts, File SAR, Enhanced KYC, Escalate to FIU) are the Manager's executive actions on a whole pattern cluster, not on individual transactions. When the Manager clicks "Freeze Accounts" on the Ring Pattern cluster, all accounts involved in that cluster get flagged for Bank Ops to execute the actual hold.
+The Policy & Strategy sub-view: the Pattern Library table showing all 8 pattern types, their historical fraud rates computed from your is_fraud column, seen counts, and what action was last taken. The Manager also gets the weekly trend narrative from Claude and the threshold impact preview slider.
+Daily briefing (existing in your spec): every morning Claude generates a summary: "Today 47 transactions are pending triage. Ring Pattern cases increased 30% from yesterday. 2 Synthetic Identity Indicator cases are in Senior Analyst queue. False positive rate this week: 12%."
+
+Banking Operations
+Their work is purely execution — they never make fraud judgments. They receive work items from two sources: confirmed fraud decisions from Senior Analysts, and approved dispute reversals.
+For confirmed fraud cases they execute account holds — the actual database write to account_holds with status=HELD. They see a pre-action summary before executing: how many accounts are in the cluster, total amount at risk, date range. After holding, they generate the SAR-style compliance export where Claude drafts a 3-paragraph narrative from the structured fields (primary_flag, risk_score, feature_importances, transaction_amount, accounts involved) and Bank Ops reviews and approves it before it's filed.
+For approved disputes they execute reversals — writing to the account_holds table with status=REVERSED and updating the disputes table to RESOLVED. The Reversals Ledger tracks every rupee moved back to customers.
+They also manage system rules — the threshold editor where they can adjust the High threshold (currently 0.7) and Medium threshold (currently 0.4) with the impact preview showing "Lowering High threshold to 0.65 would reclassify 14 cases currently sitting at Medium into High, adding them to the Senior queue."
+They have the only full audit log access — every action by every role, every state transition, every assignment, every override justification is searchable here.
+From your dataset: the transaction TXN0034BD201877953D (Ring Pattern, is_fraud = 1, reviewed by "Test Analyst", review_status = "Under Review") is exactly the kind of case Bank Ops would receive after Senior confirms fraud — they execute the hold on ACC0927914560 and ACC6335658804, draft the SAR, and close the case.
+
+Summary: who assigns tasks based on patterns
+The Fraud Manager assigns tasks. The Pattern Intelligence Hub is their tool. The flow is:
+ML model tags primary_flag → transaction sits in PENDING_TRIAGE → Fraud Manager opens Pattern Intelligence tab, sees the cluster → clicks "Assign cluster" → assignment engine matches by pattern_expertise + open case count → Junior Analyst receives the case with the pattern context pre-loaded → LLM explanation fires when they click Investigate (already working).
+The Customer never reaches Pattern Analysis. The customer sends a transaction, the ML model scores it, and if flagged the customer just sees "Under Review." Pattern Analysis is an internal tool for the Fraud Manager only.
+Sonnet 4.6 LowClaude is A 

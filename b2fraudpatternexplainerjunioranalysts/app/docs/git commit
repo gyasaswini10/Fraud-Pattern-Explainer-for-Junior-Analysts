@@ -1,0 +1,13 @@
+
+Git  commit:
+git add .
+git commit -m "coding in fast api"
+git push origin -f master
+
+
+
+git add .
+git commit -m "coding in fast api :: "
+
+
+git push  origin yasaswini

@@ -1,0 +1,47 @@
+
+
+
+
+
+Llm questions:
+what are the case similarity patter for this transaction 
+what is amount
+why is it suspicious transaction 
+what factors drove the risk score so high?
+can you explain the device OS anomaly in simple terms?
+has this customer had any previously cleared transactions?
+what does the name-email similarity score mean in this context?
+what actionable steps should I take to verify the housing status?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+review_status
+----------------------------------------
+Transaction Successful(Default)
+Pending Review (Senior Analyst)
+Transaction Blocked – Fraud Confirmed
+
+reviewed_by
+--------------------------------
+Not Reviewed        (default)
+Junior Analyst
+Senior Analyst
+
+
+added review_status ("Transaction Successful "), reviewed_by ("Not Reviewed "), and date_of_review ("NULL") to all 1,000,000 rows.

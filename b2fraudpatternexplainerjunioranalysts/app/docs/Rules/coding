@@ -1,0 +1,9 @@
+try to create user tools
+
+Only these tech stack allowed
+TECH STACK
+-----------------
+Backend - python (FAST API only)
+Frontend - html, css, plain vanilla js - no next, react
+
+Any library that is below 100mb can be used ( ex: transformers library > 800 mb not allowed) --> suggested

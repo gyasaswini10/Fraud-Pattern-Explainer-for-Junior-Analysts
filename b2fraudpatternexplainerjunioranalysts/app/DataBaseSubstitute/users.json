@@ -1,0 +1,310 @@
+[
+  {
+    "username": "pravalika",
+    "password": "tester",
+    "role": "junior_analyst",
+    "fullname": "Pravalika",
+    "created_at": "2026-06-18T21:26:32.354305"
+  },
+  {
+    "username": "yasaswini",
+    "password": "Pass1234@#",
+    "role": "junior_analyst",
+    "fullname": "Yasaswini",
+    "created_at": "2026-06-14T21:47:11.208118"
+  },
+  {
+    "username": "manager",
+    "password": "demo123",
+    "role": "fraud_manager",
+    "fullname": "Fraud Manager",
+    "created_at": "2026-06-14T00:00:00.000000"
+  },
+  {
+    "username": "senior",
+    "password": "demo123",
+    "role": "senior_analyst",
+    "fullname": "Senior Analyst",
+    "created_at": "2026-06-14T00:00:00.000000"
+  },
+  {
+    "username": "testuser_1782232973064",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T22:12:53.067799"
+  },
+  {
+    "username": "testuser_1782233031315",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T22:13:51.318011"
+  },
+  {
+    "username": "testuser_1782233058106",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T22:14:18.111875"
+  },
+  {
+    "username": "testuser_1782233256004",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T22:17:36.008847"
+  },
+  {
+    "username": "testuser_1782233951382",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T22:29:11.389221"
+  },
+  {
+    "username": "testuser_1782233985170",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T22:29:45.177628"
+  },
+  {
+    "username": "testuser_1782234390943",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T22:36:30.947293"
+  },
+  {
+    "username": "testuser_1782234893917",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T22:44:53.920394"
+  },
+  {
+    "username": "testuser_1782235446812",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T22:54:06.816846"
+  },
+  {
+    "username": "testuser_1782235893587",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T23:01:33.590727"
+  },
+  {
+    "username": "testuser_1782235948161",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T23:02:28.163551"
+  },
+  {
+    "username": "testuser_1782237340113",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T23:25:40.124989"
+  },
+  {
+    "username": "testuser_1782237813128",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T23:33:33.148925"
+  },
+  {
+    "username": "testuser_1782238036573",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T23:37:16.582702"
+  },
+  {
+    "username": "testuser_1782238789515",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-23T23:49:49.519793"
+  },
+  {
+    "username": "testuser_1782243706026",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T01:11:46.030118"
+  },
+  {
+    "username": "testuser_1782244091661",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T01:18:11.666079"
+  },
+  {
+    "username": "testuser_1782245860903",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T01:47:40.907905"
+  },
+  {
+    "username": "testuser_1782245889171",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T01:48:09.174522"
+  },
+  {
+    "username": "testuser_1782245915478",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T01:48:35.481870"
+  },
+  {
+    "username": "testuser_1782246566319",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T01:59:26.321977"
+  },
+  {
+    "username": "testuser_1782247012706",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T02:06:52.708930"
+  },
+  {
+    "username": "testuser_1782247267559",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T02:11:07.561307"
+  },
+  {
+    "username": "testuser_1782247688041",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T02:18:08.043828"
+  },
+  {
+    "username": "testuser_1782247992227",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T02:23:12.229927"
+  },
+  {
+    "username": "testuser_1782248103242",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T02:25:03.248715"
+  },
+  {
+    "username": "testuser_1782248224352",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T02:27:04.355446"
+  },
+  {
+    "username": "testuser_1782248626571",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T02:33:46.574939"
+  },
+  {
+    "username": "testuser_1782311957832",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T20:09:17.834522"
+  },
+  {
+    "username": "testuser_1782312147007",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T20:12:27.013333"
+  },
+  {
+    "username": "testuser_1782313368480",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T20:32:48.482826"
+  },
+  {
+    "username": "testuser_1782316951068",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T21:32:31.087823"
+  },
+  {
+    "username": "testuser_1782317561406",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T21:42:41.409562"
+  },
+  {
+    "username": "testuser_1782320163303",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T22:26:03.314149"
+  },
+  {
+    "username": "testuser_1782323913151",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T23:28:33.159502"
+  },
+  {
+    "username": "testuser_1782323945884",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T23:29:05.888494"
+  },
+  {
+    "username": "testuser_1782323980241",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T23:29:40.245630"
+  },
+  {
+    "username": "testuser_1782324176629",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-24T23:32:56.631572"
+  },
+  {
+    "username": "testuser_1782362767353",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-25T10:16:07.357166"
+  },
+  {
+    "username": "testuser_1782364861230",
+    "password": "password123",
+    "role": "junior",
+    "fullname": "Test User Analyst",
+    "created_at": "2026-06-25T10:51:01.244209"
+  }
+]

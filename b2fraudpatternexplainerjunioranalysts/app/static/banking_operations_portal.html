@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Operations Portal - FraudReasoner</title>
+    <!-- Main Style CSS -->
+    <link rel="stylesheet" href="/style.css">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Minimal adjustments complementing style.css */
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+        }
+
+        /* Corporate Header layout matching index.html / fraud_signal_dashboard.html */
+        .corporate-header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-primary);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        .logo-icon {
+            color: var(--accent);
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0;
+            font-family: var(--font-display);
+        }
+        .logo-tagline {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin: 0;
+            font-weight: 400;
+        }
+        .user-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .role-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            background-color: var(--accent-light);
+            color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.15);
+            text-transform: uppercase;
+        }
+
+        .dashboard-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Buttons style overrides for semantic states */
+        .btn-secondary {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-secondary);
+        }
+        .btn-secondary:hover {
+            background-color: var(--border-primary);
+        }
+        .btn-danger {
+            background-color: var(--severity-high);
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #DC2626;
+            box-shadow: 0 4px 6px rgba(220,38,38,0.2);
+        }
+
+        /* Section Layout Grid styling */
+        .portal-layout-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 2fr;
+            gap: 1.5rem;
+        }
+
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .toast {
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-top: 0.5rem;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: slideIn 0.3s ease-out forwards;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        @media (max-width: 1024px) {
+            .portal-layout-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 640px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            #action-buttons {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="corporate-header">
+        <div class="logo-section" onclick="window.location.href='/'">
+            <div class="logo-icon"><i class="fas fa-shield-alt"></i></div>
+            <div>
+                <h2 class="logo-text">FraudReasoner</h2>
+                <p class="logo-tagline">Secure BFSI Coaching Layer</p>
+            </div>
+        </div>
+        <div class="user-actions">
+            <span class="role-badge">Banking Operations</span>
+            <a href="#" onclick="logout(); return false;" style="color: var(--severity-high); text-decoration: none; font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 0.25rem; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </header>
+
+    <div class="dashboard-container" id="dashboard-content">
+        <!-- Dashboard Metrics Grid -->
+        <div class="dashboard-grid">
+            <div class="surface" style="padding: 1.5rem; border-top: 4px solid var(--accent); border-radius: var(--radius-lg);">
+                <div class="text-xs font-semibold" style="color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Pending Bank Ops Cases</div>
+                <div class="font-display text-display" id="m-pending-cases" style="margin-top: 0.5rem; color: var(--text-primary);">0</div>
+            </div>
+            <div class="surface" style="padding: 1.5rem; border-top: 4px solid #8B5CF6; border-radius: var(--radius-lg);">
+                <div class="text-xs font-semibold" style="color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Actions Executed Today</div>
+                <div class="font-display text-display" id="m-actions-today" style="margin-top: 0.5rem; color: var(--text-primary);">0</div>
+            </div>
+            <div class="surface" style="padding: 1.5rem; border-top: 4px solid var(--severity-high); border-radius: var(--radius-lg);">
+                <div class="text-xs font-semibold" style="color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">SAR Filed Today</div>
+                <div class="font-display text-display" id="m-sars-filed" style="margin-top: 0.5rem; color: var(--text-primary);">0</div>
+            </div>
+            <div class="surface" style="padding: 1.5rem; border-top: 4px solid var(--severity-low); border-radius: var(--radius-lg);">
+                <div class="text-xs font-semibold" style="color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Accounts Frozen Today</div>
+                <div class="font-display text-display" id="m-accounts-frozen" style="margin-top: 0.5rem; color: var(--text-primary);">0</div>
+            </div>
+        </div>
+
+        <div class="portal-layout-grid">
+            <!-- Left Side Queue Panel -->
+            <div class="surface" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; height: fit-content;">
+                <h3 class="font-display" style="font-size: var(--text-base); font-weight: 600; color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-primary); padding-bottom: 0.75rem;">
+                    <i class="fas fa-list" style="color: var(--accent);"></i> Bank Operations Queue
+                </h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem; max-height: 800px; overflow-y: auto; padding-right: 0.25rem;" id="transaction-list">
+                    <p style="color: var(--text-muted); font-size: var(--text-sm);">Loading escalated transactions...</p>
+                </div>
+            </div>
+
+            <!-- Right Side Details Panel -->
+            <div class="surface" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;" id="details-card">
+                <h3 class="font-display" style="font-size: var(--text-base); font-weight: 600; color: var(--text-primary); margin: 0; border-bottom: 1px solid var(--border-primary); padding-bottom: 0.75rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-university" style="color: var(--accent);"></i> Case Review & Actions
+                </h3>
+                
+                <!-- Main detail review sections -->
+                <div id="details-content">
+                    <p style="font-style: italic; color: var(--text-muted); font-size: var(--text-sm);">Select a transaction from the escalated queue to view details and execute actions.</p>
+                </div>
+                
+                <!-- Action Buttons container -->
+                <div style="border-top: 1px solid var(--border-primary); padding-top: 1.5rem;">
+                    <h3 class="font-display" style="font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-gavel" style="color: var(--accent);"></i> Execute Action
+                    </h3>
+                    <p style="font-size: var(--text-xs); color: var(--text-muted); margin-bottom: 1.25rem;">Select an action to apply to this transaction. This will log to the audit trails and Core Banking systems.</p>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; opacity: 0.5; pointer-events: none; margin-bottom: 2rem;" id="action-buttons">
+                        <button class="btn btn-danger" onclick="simulateAction('Freeze Account')"><i class="fas fa-snowflake"></i> Freeze Account</button>
+                        <button class="btn btn-danger" onclick="simulateAction('File SAR')"><i class="fas fa-file-contract"></i> File SAR</button>
+                        <button class="btn btn-secondary" onclick="simulateAction('Enhanced KYC')"><i class="fas fa-user-shield"></i> Enhanced KYC</button>
+                        <button class="btn btn-primary" onclick="simulateAction('Approve Transaction')"><i class="fas fa-check"></i> Approve Transaction</button>
+                    </div>
+
+                    <!-- Actions log container -->
+                    <div id="action-history" class="surface" style="padding: 1.25rem; background: var(--bg-secondary);">
+                        <h4 class="font-display" style="font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; color: var(--text-primary); margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-primary); padding-bottom: 0.25rem;">Recent Actions Log</h4>
+                        <div id="action-log" style="font-size: var(--text-xs); color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
+                            <p style="font-style: italic; margin: 0;">No actions executed yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        let currentTransactions = [];
+        let selectedTransactionId = null;
+        let actionLog = [];
+
+        async function init() {
+            try {
+                const res = await fetch('/api/transactions/queue?role=bank_ops');
+                const data = await res.json();
+                console.log("Bank Ops API Response", data);
+                
+                if (data && data.data !== undefined) {
+                    currentTransactions = data.data || [];
+                } else if (data && data.transactions !== undefined) {
+                    currentTransactions = data.transactions || [];
+                } else if (data && data.queue !== undefined) {
+                    currentTransactions = data.queue || [];
+                } else {
+                    currentTransactions = Array.isArray(data) ? data : [];
+                }
+                
+                renderTransactionList();
+                updateDetails();
+                updateMetrics();
+            } catch (err) {
+                console.error("Failed to load transactions", err);
+                showToast("Error loading escalated transactions from backend", "error");
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', init);
+
+        function renderTransactionList() {
+            console.log("Transactions received:", currentTransactions.length);
+            console.log(currentTransactions);
+            if (!Array.isArray(currentTransactions)) {
+                console.error("Expected array, got:", currentTransactions);
+                currentTransactions = [];
+            }
+            
+            const list = document.getElementById('transaction-list');
+            if (!list) return;
+            list.innerHTML = '';
+            
+            if (currentTransactions.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-muted); padding: 1rem; font-style: italic; font-size: var(--text-sm); text-align: center;">No pending escalated transactions.</p>';
+                return;
+            }
+            
+            currentTransactions.forEach(t => {
+                const div = document.createElement('div');
+                div.className = `alert-card ${t.transaction_id === selectedTransactionId ? 'active' : ''}`;
+                div.onclick = () => selectTransaction(t.transaction_id);
+                
+                const timeStr = t.escalation_timestamp || t.senior_timestamp || t.timestamp || 'N/A';
+                const score = t.risk_score || 0;
+                
+                div.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span class="font-semibold text-sm" style="color: var(--text-primary); font-family: var(--font-data);">${t.transaction_id}</span>
+                        <span class="badge-score" style="font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 10px; color: white; background-color: ${score >= 70 ? 'var(--severity-high)' : (score >= 40 ? 'var(--severity-medium)' : 'var(--severity-low)')}">${score}</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem; font-size: var(--text-xs); color: var(--text-secondary);">
+                        <span><strong>Customer Name:</strong> ${t.customer_name}</span>
+                        <span><strong>Amount:</strong> ₹${parseFloat(t.amount).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
+                        <span><strong>Status:</strong> ${t.status || 'N/A'}</span>
+                        <span><strong>Review Status:</strong> ${t.review_status || 'N/A'}</span>
+                        <span><i class="fas fa-clock"></i> Escalation Timestamp: ${timeStr}</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function selectTransaction(tid) {
+            selectedTransactionId = tid;
+            renderTransactionList();
+            
+            // Enable Actions
+            const actionsGrid = document.getElementById('action-buttons');
+            actionsGrid.style.opacity = '1';
+            actionsGrid.style.pointerEvents = 'auto';
+
+            updateDetails();
+            showToast(`Selected Transaction: ${tid}`, "info");
+        }
+
+        function updateDetails() {
+            const detailsDiv = document.getElementById('details-content');
+            if (!detailsDiv) return;
+            
+            if (!selectedTransactionId) {
+                detailsDiv.innerHTML = '<p style="font-style: italic; color: var(--text-muted); font-size: var(--text-sm);">Select a transaction from the escalated queue to view details and execute actions.</p>';
+                return;
+            }
+            
+            const t = currentTransactions.find(x => x.transaction_id === selectedTransactionId);
+            if (!t) {
+                detailsDiv.innerHTML = '<p style="font-style: italic; color: var(--text-muted); font-size: var(--text-sm);">Select a transaction from the escalated queue to view details and execute actions.</p>';
+                return;
+            }
+            
+            const txn = t;
+            console.log("Selected Transaction", txn);
+            console.log("Senior Decision", txn.senior_decision);
+            console.log("Senior Notes", txn.senior_notes);
+
+            const seniorDecision = txn.senior_decision || 'Not Provided';
+            const seniorJustification = txn.senior_justification || 'Not Provided';
+            const seniorNotes = txn.senior_notes || 'Not Provided';
+            const seniorTimestamp = txn.senior_timestamp || 'Not Provided';
+
+            const auths = txn.senior_authorizations || {};
+            const getAuthLabel = (val) => {
+                if (val === undefined || val === null) return 'Not Provided';
+                return val ? 'YES' : 'NO';
+            };
+            
+            const freezeLabel = getAuthLabel(auths.freeze);
+            const sarLabel = getAuthLabel(auths.sar);
+            const kycLabel = getAuthLabel(auths.kyc !== undefined ? auths.kyc : auths.notify);
+            const notifyLabel = getAuthLabel(auths.notify);
+
+            detailsDiv.innerHTML = `
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <!-- Transaction Summary -->
+                    <div class="surface" style="padding: 1.5rem; border-top: 4px solid var(--accent);">
+                        <div style="font-weight: 600; font-family: var(--font-data); margin-bottom: 1rem; font-size: var(--text-sm); color: var(--accent); text-transform: uppercase;">
+                            <i class="fas fa-receipt"></i> Transaction Summary
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: var(--text-sm);">
+                            <div><strong>Transaction ID:</strong> <span class="font-data" style="font-weight: 600;">${txn.transaction_id}</span></div>
+                            <div><strong>Customer Name:</strong> ${txn.customer_name}</div>
+                            <div><strong>Amount:</strong> ₹${parseFloat(txn.amount).toLocaleString('en-IN', {minimumFractionDigits: 2})}</div>
+                            <div><strong>Risk Score:</strong> <span class="badge ${txn.risk_score >= 70 ? 'high' : (txn.risk_score >= 40 ? 'medium' : 'low')}">${txn.risk_score}/100</span></div>
+                            <div><strong>Current Status:</strong> <span class="badge" style="background: var(--bg-tertiary); color: var(--text-primary); font-weight: 600;">${txn.status || 'N/A'}</span></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Junior Analyst Assessment -->
+                    <div class="surface" style="padding: 1.5rem; border-top: 4px solid var(--accent-light);">
+                        <div style="font-weight: 600; font-family: var(--font-data); margin-bottom: 1rem; font-size: var(--text-sm); color: var(--accent); text-transform: uppercase;">
+                            <i class="fas fa-user-graduate"></i> Junior Analyst Assessment
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: var(--text-sm); margin-bottom: 1rem;">
+                            <div><strong>Analyst Name:</strong> ${txn.analyst_name || 'N/A'}</div>
+                            <div><strong>Confidence Level:</strong> ${txn.junior_confidence_level || 50}%</div>
+                            <div><strong>Escalation Timestamp:</strong> ${txn.escalation_timestamp || 'N/A'}</div>
+                        </div>
+                        <div style="font-size: var(--text-sm); margin-bottom: 1rem;">
+                            <strong style="display: block; margin-bottom: 0.25rem;">Evidence Verified:</strong>
+                            ${(txn.junior_evidence_checklist && txn.junior_evidence_checklist.length > 0)
+                                ? txn.junior_evidence_checklist.map(item => `<span style="display: inline-block; background: var(--bg-secondary); padding: 2px 8px; border-radius: var(--radius-sm); margin: 2px; border: 1px solid var(--border-primary); font-size: var(--text-xs);"><i class="fas fa-check" style="color: var(--severity-low); margin-right: 4px;"></i>${item.replace(/_/g, ' ')}</span>`).join('')
+                                : '<span class="text-muted" style="font-style: italic;">None recorded</span>'
+                            }
+                        </div>
+                        <div style="font-size: var(--text-sm); margin-bottom: 1rem;">
+                            <strong style="display: block; margin-bottom: 0.25rem;">Risk Factors Identified:</strong>
+                            ${(txn.junior_risk_factors && txn.junior_risk_factors.length > 0)
+                                ? txn.junior_risk_factors.map(item => `<span style="display: inline-block; background: var(--bg-secondary); padding: 2px 8px; border-radius: var(--radius-sm); margin: 2px; border: 1px solid var(--border-primary); font-size: var(--text-xs);"><i class="fas fa-exclamation-triangle" style="color: var(--severity-medium); margin-right: 4px;"></i>${item.replace(/_/g, ' ')}</span>`).join('')
+                                : '<span class="text-muted" style="font-style: italic;">None recorded</span>'
+                            }
+                        </div>
+                        <div style="font-size: var(--text-sm); background: var(--bg-secondary); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-primary);">
+                            <strong>Justification Notes:</strong>
+                            <p style="margin-top: 0.5rem; color: var(--text-primary); white-space: pre-wrap; font-size: var(--text-sm);">${txn.analyst_notes || 'No notes provided.'}</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Senior Analyst Review -->
+                    <div class="surface" style="padding: 1.5rem; border-top: 4px solid var(--severity-high);">
+                        <div style="font-weight: 600; font-family: var(--font-data); margin-bottom: 1rem; font-size: var(--text-sm); color: var(--severity-high); text-transform: uppercase;">
+                            <i class="fas fa-user-shield"></i> Senior Analyst Review
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: var(--text-sm); margin-bottom: 1rem;">
+                            <div><strong>Senior Analyst:</strong> ${txn.senior_name || 'Senior Analyst'}</div>
+                            <div><strong>Senior Analyst Decision:</strong> <span class="badge ${seniorDecision === 'APPROVED' ? 'low' : (seniorDecision === 'Not Provided' ? '' : 'high')}" style="${seniorDecision === 'Not Provided' ? 'background: var(--bg-tertiary); color: var(--text-muted);' : ''}">${seniorDecision}</span></div>
+                            <div><strong>Senior Review Timestamp:</strong> ${seniorTimestamp}</div>
+                        </div>
+                        
+                        <div style="font-size: var(--text-sm); margin-bottom: 1rem;">
+                            <strong style="display: block; margin-bottom: 0.5rem;">Requested Authorizations:</strong>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">
+                                <div style="padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-primary); background: ${auths.freeze ? 'rgba(239, 68, 68, 0.05)' : 'var(--bg-secondary)'}; font-size: var(--text-xs); font-weight: 600;">
+                                    Freeze Account: <span style="color: ${auths.freeze ? 'var(--severity-high)' : (auths.freeze === false ? 'var(--text-muted)' : 'var(--text-muted)')};">${freezeLabel}</span>
+                                </div>
+                                <div style="padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-primary); background: ${auths.sar ? 'rgba(239, 68, 68, 0.05)' : 'var(--bg-secondary)'}; font-size: var(--text-xs); font-weight: 600;">
+                                    File SAR: <span style="color: ${auths.sar ? 'var(--severity-high)' : (auths.sar === false ? 'var(--text-muted)' : 'var(--text-muted)')};">${sarLabel}</span>
+                                </div>
+                                <div style="padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-primary); background: ${(auths.kyc !== undefined ? auths.kyc : auths.notify) ? 'rgba(37, 99, 235, 0.05)' : 'var(--bg-secondary)'}; font-size: var(--text-xs); font-weight: 600;">
+                                    Enhanced KYC: <span style="color: ${(auths.kyc !== undefined ? auths.kyc : auths.notify) ? 'var(--accent)' : 'var(--text-muted)'};">${kycLabel}</span>
+                                </div>
+                                <div style="padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-primary); background: ${auths.notify ? 'rgba(37, 99, 235, 0.05)' : 'var(--bg-secondary)'}; font-size: var(--text-xs); font-weight: 600;">
+                                    Notify Customer: <span style="color: ${auths.notify ? 'var(--accent)' : (auths.notify === false ? 'var(--text-muted)' : 'var(--text-muted)')};">${notifyLabel}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="font-size: var(--text-sm); background: var(--bg-secondary); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-primary); margin-bottom: 0.75rem;">
+                            <strong>Senior Justification:</strong>
+                            <p style="margin-top: 0.5rem; color: var(--text-primary); white-space: pre-wrap; font-size: var(--text-sm);">${seniorJustification}</p>
+                        </div>
+                        
+                        <div style="font-size: var(--text-sm); background: var(--bg-secondary); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-primary);">
+                            <strong>Senior Notes:</strong>
+                            <p style="margin-top: 0.5rem; color: var(--text-primary); white-space: pre-wrap; font-size: var(--text-sm);">${seniorNotes}</p>
+                        </div>
+                    </div>
+
+                    <!-- Fraud Manager Final Approval -->
+                    <div class="surface" style="padding: 1.5rem; border-top: 4px solid var(--accent);">
+                        <div style="font-weight: 600; font-family: var(--font-data); margin-bottom: 1rem; font-size: var(--text-sm); color: var(--accent); text-transform: uppercase;">
+                            <i class="fas fa-user-check"></i> Fraud Manager Final Approval
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: var(--text-sm); margin-bottom: 1rem;">
+                            <div><strong>Manager Name:</strong> ${txn.manager_name || 'Fraud Manager'}</div>
+                            <div><strong>Approval Decision:</strong> <span class="badge low">${txn.manager_decision || 'N/A'}</span></div>
+                            <div><strong>Approval Timestamp:</strong> ${txn.manager_timestamp || 'N/A'}</div>
+                        </div>
+                        <div style="font-size: var(--text-sm); background: var(--bg-secondary); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-primary);">
+                            <strong>Manager Justification:</strong>
+                            <p style="margin-top: 0.5rem; color: var(--text-primary); white-space: pre-wrap; font-size: var(--text-sm);">${txn.manager_justification || 'No approval notes provided.'}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function simulateAction(action) {
+            if (!selectedTransactionId) return;
+            showToast(`<i class="fas fa-spinner fa-spin"></i> Executing ${action}...`);
+            
+            try {
+                const response = await fetch('/api/actions/simulate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ transaction_id: selectedTransactionId, action_type: action })
+                });
+                
+                if (!response.ok) throw new Error(await response.text());
+                
+                showToast(`✓ [EXECUTED] Action "${action}" logged to Core Banking / FIU.`);
+                
+                const timestamp = new Date().toLocaleString();
+                actionLog.unshift({ action, timestamp, transaction_id: selectedTransactionId });
+                renderActionLog();
+                
+                selectedTransactionId = null;
+                await init();
+                
+            } catch (e) {
+                console.error("Action execution failed", e);
+                showToast(`Error executing ${action}`, "error");
+            }
+        }
+
+        function renderActionLog() {
+            const logDiv = document.getElementById('action-log');
+            if (actionLog.length === 0) {
+                logDiv.innerHTML = '<p style="font-style: italic; margin: 0;">No actions executed yet.</p>';
+                return;
+            }
+            
+            logDiv.innerHTML = actionLog.slice(0, 5).map(log => `
+                <div style="padding: 0.5rem; border-bottom: 1px solid var(--border-primary);">
+                    <strong>${log.action}</strong> - ${log.timestamp}<br>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Txn ID: ${log.transaction_id}</span>
+                </div>
+            `).join('');
+        }
+
+        function updateMetrics() {
+            document.getElementById('m-pending-cases').innerText = currentTransactions.length;
+            
+            const sarsFiled = actionLog.filter(a => a.action === 'File SAR').length;
+            const accountsFrozen = actionLog.filter(a => a.action === 'Freeze Account' || a.action === 'Freeze Accounts').length;
+            
+            document.getElementById('m-actions-today').innerText = actionLog.length;
+            document.getElementById('m-sars-filed').innerText = sarsFiled;
+            document.getElementById('m-accounts-frozen').innerText = accountsFrozen;
+        }
+
+        function showToast(msg, type="info") {
+            const div = document.createElement('div');
+            div.className = 'toast';
+            if (type === 'error') div.style.background = 'var(--accent-red)';
+            div.innerHTML = msg;
+            document.getElementById('toast-container').appendChild(div);
+            setTimeout(() => div.remove(), 4000);
+        }
+
+        function logout() {
+            localStorage.removeItem("analyst_session");
+            window.location.href = "/";
+        }
+    </script>
+</body>
+</html>

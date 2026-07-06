@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FraudReasoner - Customer Portal</title>
+    <!-- Yasaswini's Design System CSS -->
+    <link rel="stylesheet" href="/style.css">
+    <!-- Customer portal adjustments -->
+    <link rel="stylesheet" href="customer.css">
+    <!-- FontAwesome for layout icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Main Workspace Dashboard (visible after session check) -->
+    <div id="app-container" class="app-container" style="display: none;">
+        
+        <!-- Toggle controls for mobile/tablet sidebar -->
+        <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-checkbox">
+        <label for="sidebar-toggle" class="sidebar-overlay"></label>
+        
+        <!-- Desktop Sidebar Menu -->
+        <aside class="sidebar">
+            <div style="padding: 0 1.5rem 2rem 1.5rem; display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--accent);">
+                <i class="fas fa-shield-alt"></i> FraudReasoner
+            </div>
+            <a onclick="showSection('home-pane')" class="nav-item nav-home active" data-section="home-pane"><i class="fas fa-home"></i> Home</a>
+            <a onclick="showSection('transfer-pane')" class="nav-item nav-transfer" data-section="transfer-pane"><i class="fas fa-exchange-alt"></i> Transfer Money</a>
+            <a onclick="showSection('transactions-pane')" class="nav-item nav-transactions" data-section="transactions-pane"><i class="fas fa-history"></i> Previous Transactions</a>
+            <a onclick="showSection('notifications-pane')" class="nav-item nav-notifications" data-section="notifications-pane"><i class="fas fa-bell"></i> Notifications</a>
+            <a onclick="showSection('security-pane')" class="nav-item nav-security" data-section="security-pane"><i class="fas fa-shield-halved"></i> Security & Limits</a>
+            <a onclick="showSection('support-pane')" class="nav-item nav-support" data-section="support-pane"><i class="fas fa-question-circle"></i> Help & Support</a>
+            <a onclick="showSection('dispute-pane')" class="nav-item nav-dispute" data-section="dispute-pane"><i class="fas fa-balance-scale"></i> Dispute Center</a>
+            <a onclick="showSection('profile-pane')" class="nav-item nav-profile" data-section="profile-pane"><i class="fas fa-user-circle"></i> Profile</a>
+            <div style="flex-grow: 1;"></div>
+            <a onclick="handleLogout()" class="nav-item" style="color: var(--severity-high); font-weight: 600;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </aside>
+
+        <!-- Mobile Bottom Navigation Bar (Hidden on Desktop) -->
+        <nav class="mobile-nav">
+            <div onclick="showSection('home-pane')" class="mobile-nav-item mobile-nav-home active" data-section="home-pane">
+                <i class="fa-solid fa-house mobile-nav-icon"></i>
+                <span>Home</span>
+            </div>
+            <div onclick="showSection('transfer-pane')" class="mobile-nav-item mobile-nav-transfer" data-section="transfer-pane">
+                <i class="fa-solid fa-paper-plane mobile-nav-icon"></i>
+                <span>Transfer</span>
+            </div>
+            <div onclick="showSection('transactions-pane')" class="mobile-nav-item mobile-nav-transactions" data-section="transactions-pane">
+                <i class="fa-solid fa-history mobile-nav-icon"></i>
+                <span>History</span>
+            </div>
+            <div onclick="showSection('notifications-pane')" class="mobile-nav-item mobile-nav-notifications" data-section="notifications-pane">
+                <i class="fa-solid fa-bell mobile-nav-icon"></i>
+                <span>Alerts</span>
+            </div>
+            <div onclick="showSection('dispute-pane')" class="mobile-nav-item mobile-nav-dispute" data-section="dispute-pane">
+                <i class="fa-solid fa-balance-scale mobile-nav-icon"></i>
+                <span>Disputes</span>
+            </div>
+        </nav>
+
+        <!-- Workspace main contents -->
+        <main class="main-content">
+            
+            <!-- Top Header -->
+            <header class="surface app-header" style="margin-bottom: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                <div style="display: flex; align-items: center;">
+                    <label for="sidebar-toggle" class="sidebar-toggle-label">
+                        <i class="fas fa-bars"></i>
+                    </label>
+                    <div class="welcome-section">
+                        <h1 id="welcome-message" style="font-size: var(--text-lg); font-weight: 600; margin: 0; font-family: var(--font-display); color: var(--text-primary);">Good Morning</h1>
+                        <p id="account-subtitle" style="font-size: var(--text-xs); color: var(--text-muted); margin: 4px 0 0 0; font-family: var(--font-data);"></p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <!-- Available Balance Badge -->
+                    <div style="text-align: right; border-right: 1px solid var(--border-primary); padding-right: 1.5rem;">
+                        <span style="font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: block;">Available Balance</span>
+                        <span id="header-balance" style="font-size: var(--text-base); font-weight: 700; color: var(--accent); font-family: var(--font-display);">₹0.00</span>
+                    </div>
+                    <!-- Notification Bell with Dropdown -->
+                    <div style="position: relative;" id="notification-bell-container">
+                        <div onclick="toggleNotificationDropdown(event)" style="position: relative; color: var(--text-secondary); cursor: pointer; font-size: 1.15rem; padding: 4px;" id="notification-bell">
+                            <i class="fas fa-bell"></i>
+                            <span id="notification-unread-dot" style="position: absolute; top: 0; right: 0; width: 8px; height: 8px; background: var(--severity-high); border-radius: 50%;"></span>
+                        </div>
+                        
+                        <!-- Floating Notification Dropdown Container -->
+                        <div id="notification-dropdown" class="surface" style="display: none; position: absolute; top: 100%; right: 0; width: 320px; max-height: 400px; overflow-y: auto; margin-top: 10px; z-index: 1000; box-shadow: var(--shadow-hover); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-primary); background: var(--bg-primary);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-primary); padding-bottom: 0.5rem;">
+                                <span style="font-weight: 600; font-size: var(--text-sm); color: var(--text-primary);">Recent Activity</span>
+                                <a onclick="clearUnreadDot(event)" style="font-size: 10px; font-weight: 600; color: var(--accent); cursor: pointer;">Dismiss</a>
+                            </div>
+                            <div id="notification-list" style="display: flex; flex-direction: column; gap: 8px;">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Profile Avatar Circle -->
+                    <div id="header-avatar" style="width: 38px; height: 38px; background: var(--accent-light); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: var(--text-sm); font-family: var(--font-display); cursor: pointer; border: 1px solid rgba(37,99,235,0.1);" onclick="showSection('profile-pane')">
+                        -
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tab: Home -->
+            <div id="home-pane" class="content-pane active">
+                <!-- Four Metric Cards -->
+                <div class="dashboard-grid">
+                    <div class="surface" style="padding: 1.5rem; border-top: 4px solid var(--accent); border-radius: var(--radius-lg);">
+                        <div class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Current Balance</div>
+                        <div class="font-display text-display" style="color: var(--accent);" id="home-balance">₹0.00</div>
+                    </div>
+                    <div class="surface" style="padding: 1.5rem; border-top: 4px solid var(--severity-low); border-radius: var(--radius-lg);">
+                        <div class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Money Received Today</div>
+                        <div class="font-display text-display" style="color: var(--severity-low);" id="home-credits">₹0.00</div>
+                    </div>
+                    <div class="surface" style="padding: 1.5rem; border-top: 4px solid var(--severity-high); border-radius: var(--radius-lg);">
+                        <div class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Money Sent Today</div>
+                        <div class="font-display text-display" style="color: var(--severity-high);" id="home-debits">₹0.00</div>
+                    </div>
+                    <div class="surface" style="padding: 1.5rem; border-top: 4px solid var(--severity-medium); border-radius: var(--radius-lg);">
+                        <div class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Total Transactions</div>
+                        <div class="font-display text-display" style="color: var(--text-primary);" id="home-total-txns">0</div>
+                    </div>
+                </div>
+                
+                <!-- Recent Transactions surface table -->
+                <div class="surface" style="padding: 0; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--border-primary); margin-bottom: 2rem;">
+                    <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-primary); display: flex; justify-content: space-between; align-items: center; background: var(--bg-secondary);">
+                        <h3 style="font-weight: 600; font-size: var(--text-base); color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-receipt" style="color: var(--accent);"></i> Recent Transactions
+                        </h3>
+                        <a onclick="switchTab('transactions')" style="font-size: var(--text-xs); font-weight: 600; cursor: pointer; color: var(--accent);">VIEW ALL</a>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" style="width: 100%; border-collapse: collapse; border: none; margin: 0;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid var(--border-primary);">
+                                    <th>Transaction ID</th>
+                                    <th>Date</th>
+                                    <th>Direction</th>
+                                    <th>Counterparty</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="home-recent-txns-table">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Transfer Money -->
+            <div id="transfer-pane" class="content-pane">
+                <div class="surface" style="max-width: 500px; margin: 0 auto; width: 100%; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                    <h3 style="margin-bottom: 1.5rem; font-weight: 600; font-size: var(--text-lg); color: var(--text-primary);">
+                        <i class="fa-solid fa-paper-plane" style="color: var(--accent); margin-right: 8px;"></i> Transfer Money
+                    </h3>
+                    <form id="transfer-form" onsubmit="showTransferConfirmation(event)">
+                        <div class="form-group" style="margin-bottom: 1.25rem; position: relative;">
+                            <label for="transfer-beneficiary" style="display: block; font-size: var(--text-sm); font-weight: 500; margin-bottom: 0.5rem; color: var(--text-primary);">Beneficiary Account Number</label>
+                            <input type="text" id="transfer-beneficiary" required placeholder="e.g. ACC4103865719" style="width: 100%;" oninput="validateBeneficiaryInput()">
+                            <div id="beneficiary-validation-status" style="margin-top: 6px; font-size: var(--text-xs); font-weight: 600; display: none;"></div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <label for="transfer-amount" style="display: block; font-size: var(--text-sm); font-weight: 500; margin-bottom: 0.5rem; color: var(--text-primary);">Amount (₹)</label>
+                            <input type="number" id="transfer-amount" required min="1" step="0.01" placeholder="e.g. 500.00" style="width: 100%;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <label for="transfer-type" style="display: block; font-size: var(--text-sm); font-weight: 500; margin-bottom: 0.5rem; color: var(--text-primary);">Payment Type</label>
+                            <select id="transfer-type" required style="width: 100%;">
+                                <option value="UPI">UPI</option>
+                                <option value="Net Banking">Net Banking</option>
+                                <option value="Debit Card">Debit Card</option>
+                                <option value="Credit Card">Credit Card</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label for="transfer-remarks" style="display: block; font-size: var(--text-sm); font-weight: 500; margin-bottom: 0.5rem; color: var(--text-primary);">Remarks</label>
+                            <input type="text" id="transfer-remarks" placeholder="Optional remarks" style="width: 100%;">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; border-radius: var(--radius-md);">Transfer Money</button>
+                        <div id="transfer-error" class="login-error" style="color: var(--severity-high); font-size: var(--text-sm); margin-top: 1rem; display: none;"></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tab: Previous Transactions -->
+            <div id="transactions-pane" class="content-pane">
+                <div class="surface" style="padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                        <h3 style="font-weight: 600; font-size: var(--text-base); color: var(--text-primary); margin: 0;">
+                            <i class="fas fa-history" style="color: var(--accent); margin-right: 8px;"></i> Previous Transactions
+                        </h3>
+                        
+                        <!-- Search, Filter & Download Controls -->
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                            <input type="text" id="txn-search-history" placeholder="Search Counterparty / ID..." style="max-width: 200px; padding: 8px 12px;" oninput="filterTxns()">
+                            <select id="txn-filter-direction" style="max-width: 130px; padding: 8px 12px; height: auto;" onchange="filterTxns()">
+                                <option value="ALL">All Directions</option>
+                                <option value="INCOMING">Incoming</option>
+                                <option value="OUTGOING">Outgoing</option>
+                            </select>
+                            <select id="txn-filter-status" style="max-width: 130px; padding: 8px 12px; height: auto;" onchange="filterTxns()">
+                                <option value="ALL">All Statuses</option>
+                                <option value="COMPLETED">Completed</option>
+                                <option value="PROCESSING">Processing</option>
+                                <option value="UNDER_REVIEW">Under Review</option>
+                                <option value="HELD">Held</option>
+                            </select>
+                            
+                            <!-- Download statements dropdown / buttons -->
+                            <div style="display: inline-flex; gap: 4px;">
+                                <button onclick="downloadStatement('CSV')" class="btn btn-outline" style="padding: 8px 12px; font-size: 11px; height: 38px; font-weight: 600; border-width: 1px;"><i class="fas fa-file-csv" style="margin-right: 4px;"></i> CSV</button>
+                                <button onclick="downloadStatement('PDF')" class="btn btn-outline" style="padding: 8px 12px; font-size: 11px; height: 38px; font-weight: 600; border-width: 1px;"><i class="fas fa-file-pdf" style="margin-right: 4px;"></i> PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Table wrapper preventing clipping -->
+                    <div style="overflow-x: auto; width: 100%; border: 1px solid var(--border-primary); border-radius: var(--radius-md);">
+                        <table class="data-table" style="width: 100%; border-collapse: collapse; border: none; margin: 0;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid var(--border-primary); background: var(--bg-secondary);">
+                                    <th style="padding-top: 10px; padding-bottom: 10px;">Transaction ID</th>
+                                    <th>Date</th>
+                                    <th>Direction</th>
+                                    <th>Counterparty</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="full-txn-history-table">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Notifications Pane -->
+            <div id="notifications-pane" class="content-pane">
+                <h3 style="font-weight: 600; font-size: var(--text-base); color: var(--text-primary); margin-bottom: 1.5rem;">
+                    <i class="fas fa-bell" style="color: var(--accent); margin-right: 8px;"></i> Notification Center
+                </h3>
+                
+                <div class="notifications-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                    <!-- Column 1: Transactions -->
+                    <div class="surface" style="padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                        <h4 style="font-weight: 600; font-size: var(--text-sm); border-bottom: 1px solid var(--border-primary); padding-bottom: 0.75rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-exchange-alt" style="color: var(--accent);"></i> Transactions Feed
+                        </h4>
+                        <div id="pane-notifications-transactions" style="display: flex; flex-direction: column; gap: 10px;">
+                            <!-- items -->
+                        </div>
+                    </div>
+                    
+                    <!-- Column 2: Security Alerts -->
+                    <div class="surface" style="padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                        <h4 style="font-weight: 600; font-size: var(--text-sm); border-bottom: 1px solid var(--border-primary); padding-bottom: 0.75rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-shield-alt" style="color: var(--severity-high);"></i> Security & Alerts
+                        </h4>
+                        <div id="pane-notifications-security" style="display: flex; flex-direction: column; gap: 10px;">
+                            <!-- items -->
+                        </div>
+                    </div>
+                    
+                    <!-- Column 3: System Messages -->
+                    <div class="surface" style="padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                        <h4 style="font-weight: 600; font-size: var(--text-sm); border-bottom: 1px solid var(--border-primary); padding-bottom: 0.75rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-envelope" style="color: var(--severity-low);"></i> System Messages
+                        </h4>
+                        <div id="pane-notifications-system" style="display: flex; flex-direction: column; gap: 10px;">
+                            <!-- items -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Security Center -->
+            <div id="security-pane" class="content-pane">
+                <h3 style="font-weight: 600; font-size: var(--text-base); color: var(--text-primary); margin-bottom: 1.5rem;">
+                    <i class="fas fa-shield-halved" style="color: var(--accent); margin-right: 8px;"></i> Security & Limits
+                </h3>
+                
+                <div class="responsive-grid-2col" id="security-grid-container">
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- Limits Progress Card -->
+                        <div class="surface" style="padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                            <h4 style="font-weight: 600; margin-bottom: 1.5rem; color: var(--text-primary);"><i class="fas fa-chart-bar" style="color: var(--accent); margin-right: 8px;"></i> Transaction Limits</h4>
+                            
+                            <div style="margin-bottom: 1.5rem;">
+                                <div style="display: flex; justify-content: space-between; font-size: var(--text-xs); font-weight: 600; margin-bottom: 6px;">
+                                    <span style="color: var(--text-secondary);">Daily Transfer Limit</span>
+                                    <span style="color: var(--text-primary);"><strong id="limit-daily-spent">₹25,000</strong> / <strong id="limit-daily-max" style="color: var(--accent);">₹1,00,000</strong></span>
+                                </div>
+                                <div style="width: 100%; height: 10px; background: var(--bg-tertiary); border-radius: var(--radius-sm); overflow: hidden;">
+                                    <div id="limit-daily-bar" style="width: 25%; height: 100%; background: var(--accent); border-radius: var(--radius-sm);"></div>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 2rem;">
+                                <div style="display: flex; justify-content: space-between; font-size: var(--text-xs); font-weight: 600; margin-bottom: 6px;">
+                                    <span style="color: var(--text-secondary);">Monthly Transfer Limit</span>
+                                    <span style="color: var(--text-primary);"><strong id="limit-monthly-spent">₹1,20,000</strong> / <strong id="limit-monthly-max" style="color: var(--severity-low);">₹5,00,000</strong></span>
+                                </div>
+                                <div style="width: 100%; height: 10px; background: var(--bg-tertiary); border-radius: var(--radius-sm); overflow: hidden;">
+                                    <div id="limit-monthly-bar" style="width: 24%; height: 100%; background: var(--severity-low); border-radius: var(--radius-sm);"></div>
+                                </div>
+                            </div>
+                            
+                            <div style="border-top: 1px solid var(--border-primary); padding-top: 1.5rem;">
+                                <label for="limit-custom-slider" style="display: block; font-size: var(--text-sm); font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary);">Adjust Daily Limit</label>
+                                <div style="display: flex; align-items: center; gap: 1rem;">
+                                    <input type="range" id="limit-custom-slider" min="10000" max="250000" step="5000" value="100000" style="flex: 1;" oninput="updateLimitsFromSlider()">
+                                    <span id="limit-slider-val" style="font-family: var(--font-data); font-weight: 700; color: var(--accent); width: 90px; text-align: right;">₹1,00,000</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Change Password Card -->
+                        <div class="surface" style="padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                            <h4 style="font-weight: 600; margin-bottom: 1.5rem; color: var(--text-primary);"><i class="fas fa-lock" style="color: var(--accent); margin-right: 8px;"></i> Change Password</h4>
+                            <form onsubmit="handleMockPasswordChange(event)" style="display: flex; flex-direction: column; gap: 1rem; max-width: 400px;">
+                                <div>
+                                    <label style="display: block; font-size: var(--text-xs); font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">Current Password</label>
+                                    <input type="password" required style="padding: 8px 12px;">
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: var(--text-xs); font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">New Password</label>
+                                    <input type="password" id="new-password" required style="padding: 8px 12px;">
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: var(--text-xs); font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">Confirm New Password</label>
+                                    <input type="password" id="confirm-password" required style="padding: 8px 12px;">
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="padding: 8px 16px; border-radius: var(--radius-md); align-self: flex-start;">Update Password</button>
+                            </form>
+                        </div>
+                        
+                        <!-- Reset UPI PIN -->
+                        <div class="surface" style="padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                            <h4 style="font-weight: 600; margin-bottom: 1.5rem; color: var(--text-primary);"><i class="fas fa-key" style="color: var(--accent); margin-right: 8px;"></i> Reset UPI PIN</h4>
+                            <form onsubmit="handleMockPinReset(event)" style="display: flex; flex-direction: column; gap: 1rem; max-width: 400px;">
+                                <div>
+                                    <label style="display: block; font-size: var(--text-xs); font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">Current 6-Digit UPI PIN</label>
+                                    <input type="password" pattern="\\d{6}" maxlength="6" placeholder="******" required style="padding: 8px 12px;">
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: var(--text-xs); font-weight: 500; color: var(--text-secondary); margin-bottom: 4px;">New 6-Digit UPI PIN</label>
+                                    <input type="password" pattern="\\d{6}" maxlength="6" placeholder="******" required style="padding: 8px 12px;">
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="padding: 8px 16px; border-radius: var(--radius-md); align-self: flex-start;">Reset PIN</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- Toggle 2FA -->
+                        <div class="surface" style="padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                            <h4 style="font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);"><i class="fas fa-shield" style="color: var(--accent); margin-right: 8px;"></i> Security Settings</h4>
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <div>
+                                    <span style="font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); display: block;">Enable 2FA</span>
+                                    <span style="font-size: var(--text-xs); color: var(--text-muted);">Require OTP on login</span>
+                                </div>
+                                <label class="switch" style="position: relative; display: inline-block; width: 44px; height: 24px;">
+                                    <input type="checkbox" id="2fa-toggle" onchange="toggle2FAMock(event)" style="opacity: 0; width: 0; height: 0;">
+                                    <span class="slider" style="position: absolute; cursor: pointer; inset: 0; background-color: var(--border-secondary); transition: .3s; border-radius: 24px;"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Active Sessions -->
+                        <div class="surface" style="padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                            <h4 style="font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);"><i class="fas fa-desktop" style="color: var(--accent); margin-right: 8px;"></i> Active Sessions</h4>
+                            <div style="display: flex; flex-direction: column; gap: 12px;" id="active-sessions-list">
+                                <div style="display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--border-primary); padding-bottom: 8px;">
+                                    <i class="fab fa-chrome fa-lg" style="color: var(--severity-low);"></i>
+                                    <div>
+                                        <span style="font-size: var(--text-xs); font-weight: 600; color: var(--text-primary); display: block;">Chrome Windows</span>
+                                        <span style="font-size: 10px; color: var(--severity-low); font-weight: 600;">Current Session</span>
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--border-primary); padding-bottom: 8px;">
+                                    <i class="fab fa-edge fa-lg" style="color: var(--accent);"></i>
+                                    <div>
+                                        <span style="font-size: var(--text-xs); font-weight: 600; color: var(--text-primary); display: block;">Edge Desktop</span>
+                                        <span style="font-size: 10px; color: var(--text-muted);">Active 2 hours ago</span>
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <i class="fas fa-mobile-alt fa-lg" style="color: var(--text-muted);"></i>
+                                    <div>
+                                        <span style="font-size: var(--text-xs); font-weight: 600; color: var(--text-primary); display: block;">Mobile Device</span>
+                                        <span style="font-size: 10px; color: var(--text-muted);">Active yesterday</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Help & Support -->
+            <div id="support-pane" class="content-pane">
+                <div class="responsive-grid-2col">
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- FAQ Search accordion -->
+                        <div class="surface" style="padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                            <h3 style="margin-bottom: 1.25rem; font-weight: 600; font-size: var(--text-base); color: var(--text-primary);"><i class="fas fa-question-circle" style="color: var(--accent); margin-right: 8px;"></i> Frequently Asked Questions</h3>
+                            
+                            <!-- Search FAQs -->
+                            <div style="margin-bottom: 1.5rem;">
+                                <input type="text" id="faq-search" placeholder="Search FAQs by keywords..." style="padding: 8px 12px; width: 100%; border-radius: var(--radius-md);" onkeyup="filterFAQAccordion()">
+                            </div>
+                            
+                            <div style="display: flex; flex-direction: column; gap: 1rem;" id="faq-accordion-list">
+                                <details class="faq-item" style="border-bottom: 1px solid var(--border-primary); padding-bottom: 0.75rem; outline: none;">
+                                    <summary style="font-weight: 600; cursor: pointer; color: var(--text-primary); font-size: var(--text-sm); outline: none;">Why is my transaction status "UNDER_REVIEW"?</summary>
+                                    <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: 0.5rem; line-height: 1.5;">Our automated fraud review engine screens transactions to secure your funds. Borderline cases are routed to our analyst team, who verify details within 15 minutes.</p>
+                                </details>
+                                <details class="faq-item" style="border-bottom: 1px solid var(--border-primary); padding-bottom: 0.75rem; outline: none;">
+                                    <summary style="font-weight: 600; cursor: pointer; color: var(--text-primary); font-size: var(--text-sm); outline: none;">Why is money deducted but not received?</summary>
+                                    <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: 0.5rem; line-height: 1.5;">This can happen during network congestion at the beneficiary bank. If not resolved within 24 hours, the transaction will auto-reverse to your account balance.</p>
+                                </details>
+                                <details class="faq-item" style="border-bottom: 1px solid var(--border-primary); padding-bottom: 0.75rem; outline: none;">
+                                    <summary style="font-weight: 600; cursor: pointer; color: var(--text-primary); font-size: var(--text-sm); outline: none;">How do I contact support?</summary>
+                                    <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-top: 0.5rem; line-height: 1.5;">You can reach us directly via helpline desk at 1800-123-4567 or email us at support@fraudreasoner.com.</p>
+                                </details>
+                            </div>
+                        </div>
+                        
+                        <!-- Report Issue form -->
+                        <!-- <div class="surface" style="padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                            <h3 style="margin-bottom: 1.25rem; font-weight: 600; font-size: var(--text-base); color: var(--text-primary);"><i class="fas fa-ticket" style="color: var(--accent); margin-right: 8px;"></i> File Support Ticket / Report Issue</h3>
+                            <form onsubmit="handleSupportTicketSubmit(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                    <div>
+                                        <label style="display: block; font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Issue Category</label>
+                                        <select id="ticket-category" required style="padding: 8px 12px; border-radius: var(--radius-md);">
+                                            <option value="Transaction Issue">Transaction Issue</option>
+                                            <option value="Login Issue">Login Issue</option>
+                                            <option value="Account Access">Account Access</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label style="display: block; font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Linked Transaction (Optional)</label>
+                                        <select id="ticket-txn-select" style="padding: 8px 12px; border-radius: var(--radius-md);">
+                                            <option value="">No Transaction Linked</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Description</label>
+                                    <textarea id="ticket-desc" required style="padding: 10px; width: 100%; min-height: 100px; border: 1px solid var(--border-secondary); border-radius: var(--radius-md); background: var(--bg-primary); color: var(--text-primary); font-family: var(--font-body); font-size: var(--text-sm); outline: none;" placeholder="Explain the problem in detail..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="padding: 10px 20px; border-radius: var(--radius-md); align-self: flex-end;">Submit Ticket</button>
+                            </form>
+                            <div id="ticket-success-message" style="margin-top: 1rem; padding: 1rem; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); border-radius: var(--radius-md); color: var(--severity-low); font-weight: 600; display: none;"></div>
+                        </div> -->
+                    </div>
+                    
+                    <div class="surface" style="padding: 2rem; background: var(--bg-secondary); text-align: center; border-radius: var(--radius-lg); border: 1px solid var(--border-primary); display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; height: fit-content;">
+                        <i class="fas fa-headset fa-3x" style="color: var(--accent);"></i>
+                        <div>
+                            <h3 style="font-weight: 600; font-size: var(--text-base); color: var(--text-primary); margin-bottom: 0.5rem;">Contact Support</h3>
+                            <p style="font-size: var(--text-xs); color: var(--text-muted); line-height: 1.5;">Our secure banking help desk is active 24/7 to resolve security alerts and holds.</p>
+                        </div>
+                        <div style="border-top: 1px solid var(--border-primary); padding-top: 1.5rem;">
+                            <span style="font-size: 10px; font-weight: 600; color: var(--text-muted); display: block; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">Helpline Toll-Free</span>
+                            <span style="font-weight: 700; color: var(--accent); font-size: var(--text-base);">1800-123-4567</span>
+                        </div>
+                        <div>
+                            <span style="font-size: 10px; font-weight: 600; color: var(--text-muted); display: block; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">Secure Support Email</span>
+                            <span style="font-weight: 700; color: var(--text-primary); font-size: var(--text-sm);">support@fraudreasoner.com</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Dispute Center -->
+            <div id="dispute-pane" class="content-pane">
+                <h3 style="font-weight: 600; font-size: var(--text-base); color: var(--text-primary); margin-bottom: 1.5rem;">
+                    <i class="fas fa-balance-scale" style="color: var(--accent); margin-right: 8px;"></i> Dispute Center
+                </h3>
+                
+                <div class="responsive-grid-2col">
+                    <!-- List of My Tickets -->
+                    <div class="surface" style="padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                        <h4 style="font-weight: 600; margin-bottom: 1.5rem; color: var(--text-primary); border-bottom: 1px solid var(--border-primary); padding-bottom: 0.5rem;">My Dispute Tickets</h4>
+                        <div class="table-responsive-container">
+                            <table class="data-table dispute-table" style="width: 100%; border-collapse: collapse; border: none; margin: 0;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid var(--border-primary); background: var(--bg-secondary);">
+                                        <th style="padding-top: 10px; padding-bottom: 10px;">Ticket ID</th>
+                                        <th>Transaction ID</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="my-disputes-table">
+                                    <!-- Populated dynamically -->
+                                    <tr><td colspan="6" style="text-align:center;">Loading your tickets...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Raise a Ticket Form -->
+                    <div class="surface" style="padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary); height: fit-content;">
+                        <h4 style="font-weight: 600; margin-bottom: 1.5rem; color: var(--text-primary); border-bottom: 1px solid var(--border-primary); padding-bottom: 0.5rem;">Raise New Dispute</h4>
+                        <form onsubmit="handleDisputeSubmit(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+                            <div>
+                                <label style="display: block; font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Transaction ID</label>
+                                <select id="dispute-txn-id" required style="padding: 8px 12px; width: 100%; border-radius: var(--radius-md);">
+                                    <option value="">Select a transaction to dispute</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Reason</label>
+                                <select id="dispute-reason" required style="padding: 8px 12px; width: 100%; border-radius: var(--radius-md);">
+                                    <option value="Unauthorized Transaction">Unauthorized Transaction</option>
+                                    <option value="Account Compromised">Account Compromised</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="display: block; font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Description</label>
+                                <textarea id="dispute-desc" required style="padding: 10px; width: 100%; min-height: 80px; border: 1px solid var(--border-secondary); border-radius: var(--radius-md); font-family: var(--font-body); font-size: var(--text-sm); outline: none;" placeholder="Explain why you are disputing..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="padding: 10px; border-radius: var(--radius-md);">Submit Dispute</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Profile -->
+            <div id="profile-pane" class="content-pane">
+                <div class="surface" style="padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-primary);">
+                    <h3 style="margin-bottom: 2rem; font-weight: 600; font-size: var(--text-base); color: var(--text-primary);"><i class="fas fa-user-circle" style="color: var(--accent); margin-right: 8px;"></i> Customer Profile Information</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                        <div class="surface" style="padding: 1.5rem; background: var(--bg-secondary); border-radius: var(--radius-md); border-color: var(--border-primary);">
+                            <div class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Full Name</div>
+                            <div class="font-display text-lg" id="profile-name" style="color: var(--text-primary); font-weight: 600;">-</div>
+                        </div>
+                        <div class="surface" style="padding: 1.5rem; background: var(--bg-secondary); border-radius: var(--radius-md); border-color: var(--border-primary);">
+                            <div class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Customer ID</div>
+                            <div class="font-display text-lg" id="profile-id" style="color: var(--text-primary); font-weight: 600;">-</div>
+                        </div>
+                        <div class="surface" style="padding: 1.5rem; background: var(--bg-secondary); border-radius: var(--radius-md); border-color: var(--border-primary);">
+                            <div class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Email Address</div>
+                            <div class="font-display text-lg" id="profile-email" style="color: var(--text-primary); font-weight: 600;">-</div>
+                        </div>
+                        <div class="surface" style="padding: 1.5rem; background: var(--bg-secondary); border-radius: var(--radius-md); border-color: var(--border-primary);">
+                            <div class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Phone Number</div>
+                            <div class="font-display text-lg" id="profile-phone" style="color: var(--text-primary); font-weight: 600;">-</div>
+                        </div>
+                        <div class="surface" style="padding: 1.5rem; background: var(--bg-secondary); border-radius: var(--radius-md); border-color: var(--border-primary);">
+                            <div class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Account Number</div>
+                            <div class="font-display text-lg font-data" id="profile-account" style="color: var(--text-primary); font-weight: 600;">-</div>
+                        </div>
+                        <div class="surface" style="padding: 1.5rem; background: var(--bg-secondary); border-radius: var(--radius-md); border-color: var(--border-primary);">
+                            <div class="text-xs text-muted font-semibold" style="text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">IFSC Route</div>
+                            <div class="font-display text-lg font-data" id="profile-ifsc" style="color: var(--text-primary); font-weight: 600;">FRBN0001024</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Preferences Section -->
+                    <div style="border-top: 1px solid var(--border-primary); padding-top: 2rem;">
+                        <h4 style="font-weight: 600; margin-bottom: 1.5rem; color: var(--text-primary);"><i class="fas fa-sliders" style="color: var(--accent); margin-right: 8px;"></i> Account Preferences</h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                            <!-- Notification preference -->
+                            <div class="surface" style="padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; border-radius: var(--radius-md); border-color: var(--border-primary);">
+                                <div>
+                                    <span style="font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); display: block;">Push Notifications</span>
+                                    <span style="font-size: var(--text-xs); color: var(--text-muted);">Receive alerts on limits & logins</span>
+                                </div>
+                                <label class="switch" style="position: relative; display: inline-block; width: 44px; height: 24px;">
+                                    <input type="checkbox" id="profile-notifications-toggle" checked onchange="togglePreferencesMock('Notifications')">
+                                    <span class="slider" style="position: absolute; cursor: pointer; inset: 0; background-color: var(--severity-low); transition: .3s; border-radius: 24px;"></span>
+                                </label>
+                            </div>
+                            
+                            <!-- Dark mode preference -->
+                            <div class="surface" style="padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; border-radius: var(--radius-md); border-color: var(--border-primary);">
+                                <div>
+                                    <span style="font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); display: block;">Dark Interface Mode</span>
+                                    <span style="font-size: var(--text-xs); color: var(--text-muted);">Toggle visual contrast</span>
+                                </div>
+                                <label class="switch" style="position: relative; display: inline-block; width: 44px; height: 24px;">
+                                    <input type="checkbox" id="profile-darkmode-toggle" onchange="togglePreferencesMock('Dark Mode')">
+                                    <span class="slider" style="position: absolute; cursor: pointer; inset: 0; background-color: var(--border-secondary); transition: .3s; border-radius: 24px;"></span>
+                                </label>
+                            </div>
+                            
+                            <!-- Language Selector -->
+                            <div class="surface" style="padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; border-radius: var(--radius-md); border-color: var(--border-primary);">
+                                <div>
+                                    <span style="font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); display: block;">Default Language</span>
+                                    <span style="font-size: var(--text-xs); color: var(--text-muted);">Triage context language</span>
+                                </div>
+                                <select id="profile-language-select" style="max-width: 100px; padding: 6px; font-size: 11px;" onchange="togglePreferencesMock('Language')">
+                                    <option value="en">English</option>
+                                    <option value="es">Español</option>
+                                    <option value="de">Deutsch</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Confirmation Modal Overlay -->
+    <div id="transfer-confirm-modal" style="display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.6); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+        <div class="surface" style="width: 450px; padding: 2.5rem; position: relative; border-radius: var(--radius-lg); border: 1px solid var(--border-primary); background: var(--bg-primary);">
+            <h3 style="color: var(--text-primary); font-size: var(--text-lg); margin-bottom: 1rem; font-weight: 600; border-bottom: 1px solid var(--border-primary); padding-bottom: 0.5rem;">
+                Transfer Summary
+            </h3>
+            
+            <div style="background-color: var(--bg-secondary); border: 1px solid var(--border-primary); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                <div>
+                    <span style="font-size: 10px; font-weight: 600; color: var(--text-muted); display: block; text-transform: uppercase; letter-spacing: 0.5px;">Receiver</span>
+                    <span id="confirm-beneficiary-display" style="font-weight: 600; color: var(--text-primary); font-size: var(--text-sm); line-height: 1.4;">-</span>
+                </div>
+                <div>
+                    <span style="font-size: 10px; font-weight: 600; color: var(--text-muted); display: block; text-transform: uppercase; letter-spacing: 0.5px;">Amount</span>
+                    <span id="confirm-amount-display" style="font-weight: 700; color: var(--accent); font-size: var(--text-xl);">₹0.00</span>
+                </div>
+                <div>
+                    <span style="font-size: 10px; font-weight: 600; color: var(--text-muted); display: block; text-transform: uppercase; letter-spacing: 0.5px;">Payment Type</span>
+                    <span id="confirm-type-display" style="font-weight: 600; color: var(--text-primary); font-size: var(--text-sm);">UPI</span>
+                </div>
+                <div>
+                    <span style="font-size: 10px; font-weight: 600; color: var(--text-muted); display: block; text-transform: uppercase; letter-spacing: 0.5px;">Remarks</span>
+                    <span id="confirm-remarks-display" style="font-weight: 600; color: var(--text-primary); font-size: var(--text-sm);">-</span>
+                </div>
+                <div>
+                    <span style="font-size: 10px; font-weight: 600; color: var(--text-muted); display: block; text-transform: uppercase; letter-spacing: 0.5px;">Beneficiary Security Status</span>
+                    <span id="confirm-validation-display" style="font-weight: 700; font-size: var(--text-xs);">-</span>
+                </div>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn btn-outline" style="padding: 8px 16px; border-radius: var(--radius-md);" onclick="closeTransferConfirmation()">Cancel</button>
+                <button type="button" class="btn btn-primary" style="padding: 8px 16px; border-radius: var(--radius-md);" onclick="executeTransfer()">Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS script -->
+    <script src="customer.js"></script>
+</body>
+</html>

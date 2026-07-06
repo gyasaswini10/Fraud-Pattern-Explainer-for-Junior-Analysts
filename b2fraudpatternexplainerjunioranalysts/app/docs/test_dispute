@@ -1,0 +1,143 @@
+# Dispute Workflow Testing Guide
+
+Follow these steps to test the complete dispute resolution workflow across Customer Portal, Junior Analyst, and Fraud Manager.
+
+
+---
+
+## Phase 1: Customer Creates Dispute
+1. **Login:** Click the "Customer Portal" card.
+2. **Navigate to Dispute Center:**
+   - Click the **Dispute Center** tab on the left sidebar.
+3. **Create New Dispute:**
+   - In the "Raise New Dispute" section, select a transaction from the dropdown.
+   - Select a reason (e.g., "Unauthorized Transaction").
+   - Enter a description (e.g., "I did not do this transaction").
+   - Click **Submit**.
+4. **Verify Dispute Created:**
+   - You should see a success message with the Dispute ID (e.g., DSP-XXXX).
+   - The dispute should appear in the "My Dispute Tickets" table.
+   - Status should show "Pending Review".
+5. **Log Out:** Click the Logout button.
+
+---
+
+## Phase 2: Junior Analyst Review
+1. **Login:** Click the "Junior Analyst" card.
+2. **Navigate to Disputes:**
+   - Click the **Dispute Resolution** tab on the left sidebar.
+3. **Claim Dispute:**
+   - Find the dispute you just created in the "Unassigned" section.
+   - Click **Claim Dispute**.
+4. **Investigate Transaction:**
+   - Click **Investigate** on the claimed dispute.
+   - Review the transaction details and evidence.
+5. **Resolve Dispute:**
+   - Click **Resolve Dispute** button on the dispute card.
+   - Choose an action from the dropdown:
+     - **Reject Dispute (Customer Liable)** - Rejects immediately
+     - **Block Account (requires senior approval)** - Escalates to Senior Analyst
+   - Enter justification notes.
+   - Click **Submit Resolution**.
+6. **Verify Status:**
+   - If you chose "Block Account", the dispute should move to "Forwarded to Senior Analyst" status.
+   - If you chose "Reject Dispute", the dispute should show as "Rejected".
+7. **Log Out:** Click the Logout button.
+
+---
+
+## Phase 3: Senior Analyst Approval (if Block Account)
+1. **Login:** Click the "Senior Analyst" card.
+2. **Navigate to Disputes:**
+   - Click the **Dispute Resolution** tab on the left sidebar.
+3. **Review Pending Request:**
+   - Find the dispute with status "Forwarded to Senior Analyst".
+   - Click **Resolve** button.
+4. **Approve or Reject:**
+   - Choose an action from the dropdown:
+     - **Approve Block Account (Forward to Bank Operations)** - Forwards to Bank Operations for account freeze
+     - **Reject Block Account (Customer Not Liable)** - Rejects the block account request
+   - Enter notes.
+   - Click **Submit Resolution**.
+5. **Verify Status:**
+   - If approved, the dispute should move to "Pending Bank Operations" status.
+   - If rejected, the dispute should show as "Rejected".
+6. **Log Out:** Click the Logout button.
+
+---
+
+## Phase 4: Bank Operations Execution (if Account Freeze Approved)
+1. **Login:** Click the "Bank Operations" card.
+2. **Navigate to Dispute Actions:**
+   - Click the **Dispute Actions** tab on the left sidebar (NOT Action Approvals).
+3. **Review Pending Freeze Request:**
+   - Find the dispute with status "Pending Bank Operations".
+   - Click **Execute Freeze** button.
+4. **Execute Account Freeze:**
+   - Confirm the account freeze action.
+   - Click **Execute Freeze** button.
+5. **Verify Resolution:**
+   - The dispute status should be updated to "Resolved".
+   - The account freeze should be marked as "Executed".
+6. **Log Out:** Click the Logout button.
+
+---
+
+## Phase 5: Customer Views Resolution
+1. **Login:** Click the "Customer Portal" card.
+2. **Navigate to Dispute Center:**
+   - Click the **Dispute Center** tab.
+3. **View Resolution:**
+   - Find your dispute in "My Dispute Tickets".
+   - Click **View Resolution** or **View Details** button.
+4. **Verify Resolution Details:**
+   - You should see the decision made (Rejected/Resolved/Account Frozen).
+   - You should see analyst notes explaining the decision.
+   - You should see who resolved it and when.
+5. **Log Out.**
+
+---
+
+## Success Criteria
+
+The complete dispute workflow is working correctly if:
+- ✅ Customer can create disputes and see only their own disputes
+- ✅ Junior Analyst can claim and resolve disputes
+- ✅ Block Account requests escalate to Senior Analyst
+- ✅ Senior Analyst can approve/reject block account requests
+- ✅ Approved Block Account requests forward to Bank Operations
+- ✅ Bank Operations can execute account freeze
+- ✅ Customer can view final resolution details
+- ✅ Transaction status syncs across all portals
+- ✅ Dispute status updates are reflected in real-time
+
+---
+
+## Troubleshooting
+
+**Issue**: Dispute not showing for customer
+- **Check**: Verify customer email matches dispute customer_email
+- **Check**: Ensure dispute filtering is working in backend
+
+**Issue**: Dispute not showing for Junior Analyst
+- **Check**: Ensure dispute status is "Unassigned" or assigned to the analyst
+- **Check**: Verify role is set to "junior_analyst"
+
+**Issue**: Block Account request not appearing in Senior Analyst
+- **Check**: Ensure Junior Analyst selected "Block Account" action
+- **Check**: Verify dispute status is "Forwarded to Senior Analyst"
+- **Check**: Check Senior Analyst "Dispute Resolution" tab
+
+**Issue**: Bank Operations not seeing pending freeze requests
+- **Check**: Ensure Senior Analyst approved the Block Account request
+- **Check**: Verify dispute status is "Pending Bank Operations"
+- **Check**: Check Bank Operations "Dispute Resolution" tab
+
+**Issue**: Customer cannot view resolution
+- **Check**: Ensure dispute is resolved (status: Resolved/Rejected)
+- **Check**: Verify "View Resolution" button is present in customer portal
+
+**Issue**: 404 errors on API calls
+- **Check**: Ensure server is running on port 8100
+- **Check**: Verify router configuration in app/api/router.py
+- **Check**: All endpoints should have /api prefix in router.py

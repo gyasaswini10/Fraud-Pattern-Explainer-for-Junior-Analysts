@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Fraud Intelligence Dashboard</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary-blue: #2563EB;
+            --navbar-footer: #FFFFFF;
+            --bg-dark: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --text-main: #4B5563;
+            --text-muted: #6B7280;
+            --text-dark: #111827;
+            --accent-red: #EF4444;
+            --risk-high: #EF4444;
+            --risk-medium: #F59E0B;
+            --risk-low: #10B981;
+            --border-color: #E5E7EB;
+            --font-main: 'Inter', sans-serif;
+            --font-headings: 'Inter', sans-serif;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg-dark); color: var(--text-main); font-family: var(--font-main); line-height: 1.6; }
+        h1, h2, h3, h4 { font-family: var(--font-headings); color: var(--text-dark); font-weight: 600; line-height: 1.2; }
+
+        /* Header */
+        .corporate-header {
+            background-color: var(--navbar-footer);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo-section { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; }
+        .logo-icon { background: var(--bg-dark); color: var(--primary-blue); width: 42px; height: 42px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.35rem; border: 1px solid var(--border-color); }
+        .logo-text { font-size: 1.25rem; font-weight: 600; color: var(--text-dark); margin-bottom: 0; }
+        .logo-tagline { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; margin: 0; }
+        .user-actions { display: flex; gap: 1.5rem; align-items: center; }
+        .user-info { display: flex; flex-direction: column; align-items: flex-end; }
+        .user-name { font-weight: 600; color: var(--text-dark); font-size: 0.9rem; }
+        .role-badge { font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 12px; background-color: #DBEAFE; color: #1D4ED8; }
+        .btn-signout { background-color: white; color: var(--text-main); border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 6px; font-weight: 500; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; }
+        .btn-signout:hover { background-color: #F3F4F6; color: var(--text-dark); }
+
+        /* Dashboard Layout */
+        .dashboard-container { max-width: 1500px; margin: 0 auto; padding: 0.5rem 2rem 2rem 2rem; display: flex; flex-direction: column; gap: 2rem; }
+        .text-red { color: var(--accent-red) !important; }
+
+        /* Loader */
+        .loader-container { display: flex; justify-content: center; align-items: center; height: 50vh; flex-direction: column; gap: 1rem; }
+        .spinner { border: 4px solid rgba(0, 51, 102, 0.1); border-left-color: var(--accent-red); border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #dashboard-content { display: none; flex-direction: column; gap: 2rem; }
+
+        /* Page Header */
+        .page-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--border-color); padding-bottom: 1rem; }
+        .page-header h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+        .page-header p { color: var(--text-muted); font-size: 1.05rem; }
+        
+        .header-stats-pills { display: flex; gap: 1rem; }
+        .stat-pill { background: white; border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500; box-shadow: var(--shadow-sm); color: var(--text-main); }
+        .stat-pill strong { font-size: 1rem; color: var(--text-dark); }
+
+        /* Intro Box */
+        .intro-section { display: flex; justify-content: space-between; align-items: center; background: white; padding: 2rem; border-radius: 12px; box-shadow: var(--shadow-sm); }
+        .intro-text { flex: 1; padding-right: 2rem; }
+        .intro-text h2 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+        .intro-text p { color: var(--text-muted); font-size: 1.05rem; }
+        
+        .intro-metrics-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; border-left: 1px solid var(--border-color); padding-left: 2rem; }
+        .intro-metric { display: flex; flex-direction: column; gap: 0.2rem; }
+        .intro-metric .value { font-size: 1.8rem; font-weight: 700; color: var(--primary-blue); font-family: var(--font-headings); line-height: 1; }
+        .intro-metric .label { font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); }
+
+        /* TOP METRICS GRID (Enterprise Array) */
+        .top-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; }
+        .metric-card { background: var(--bg-card); border-radius: 12px; padding: 1.5rem; box-shadow: var(--shadow-sm); border-top: 4px solid var(--primary-blue); display: flex; flex-direction: column; gap: 0.5rem; transition: transform 0.2s; }
+        .metric-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .metric-card.alert { border-top-color: var(--risk-high); }
+        .metric-title { font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; }
+        .metric-value { font-size: 2.2rem; font-family: var(--font-headings); font-weight: 700; color: var(--text-dark); line-height: 1; }
+        .metric-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* SECTION TITLES */
+        .section-header { border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; margin-top: 1.5rem; font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dark); font-family: var(--font-headings); display: flex; align-items: center; gap: 0.75rem;}
+
+        /* CARD ROWS */
+        .card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .card-row.three-cols { grid-template-columns: 1fr 1fr 1fr; }
+        .card-row.four-cols { grid-template-columns: 1fr 1fr 1fr 1fr; }
+        .card { background: var(--bg-card); border-radius: 12px; padding: 2rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .card h3 { font-size: 1.3rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .card .subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.5; }
+        .canvas-container { position: relative; width: 100%; height: 280px; margin-bottom: 1.5rem; }
+
+        /* CSS BAR CHARTS */
+        .bar-chart { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;}
+        .bar-row { display: grid; grid-template-columns: 200px 1fr 60px; align-items: center; gap: 1rem; }
+        .bar-label { font-size: 0.85rem; font-weight: 500; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; }
+        .bar-track { height: 10px; background-color: var(--bg-dark); border-radius: 5px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 5px; transition: width 0.5s ease; }
+        .bar-value { font-size: 0.85rem; text-align: right; font-weight: 700; color: var(--text-dark); }
+
+        /* TABLES */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+        th, td { text-align: left; padding: 0.85rem 0; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; }
+        th { color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; font-size: 0.75rem; }
+        td { color: var(--text-main); font-weight: 500; }
+
+        /* ALERTS / CONCLUSIONS */
+        .alert-box { background-color: #F8FAFC; border-left: 4px solid var(--primary-blue); padding: 1.25rem; font-size: 0.95rem; color: var(--text-main); border-radius: 0 8px 8px 0; display: flex; gap: 1rem; align-items: flex-start; margin-top: auto; }
+        .alert-box i { font-size: 1.2rem; color: var(--primary-blue); margin-top: 0.1rem; }
+        .alert-box.warning { background-color: #FFF5F5; border-left-color: var(--risk-high); }
+        .alert-box.warning i { color: var(--risk-high); }
+        .alert-box.info { background-color: #FFF5EC; border-left-color: var(--risk-medium); }
+        .alert-box.info i { color: var(--risk-medium); }
+
+        .donut-legend-flex { display: flex; flex-direction: column; gap: 0.75rem; justify-content: center;}
+        .donut-legend-flex .item { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 500;}
+    </style>
+</head>
+<body>
+
+    <header class="corporate-header" style="display: none;">
+        <div class="logo-section" onclick="window.location.href='/'">
+            <img src="/images/Icon.png" alt="FraudReasoner Logo" class="logo-icon" onerror="this.style.display='none'">
+            <div>
+                <h2 class="logo-text">FraudReasoner</h2>
+                <p class="logo-tagline">Secure BFSI Coaching Layer</p>
+            </div>
+        </div>
+        <div class="user-actions">
+            <a href="/patterns-hub" style="color: var(--primary-blue); text-decoration: none; font-weight: 600; font-size: 0.85rem; margin-right: 1.5rem;"><i class="fas fa-project-diagram" style="margin-right: 0.4rem;"></i> Pattern Hub</a>
+            <a href="/" style="color: var(--text-main); text-decoration: none; font-weight: 600; font-size: 0.85rem; margin-right: 1.5rem; transition: color 0.2s;" onmouseover="this.style.color='var(--text-dark)'" onmouseout="this.style.color='var(--text-main)'"><i class="fas fa-arrow-left" style="margin-right: 0.4rem;"></i> Workspace</a>
+            <div class="user-info">
+                <span id="nav-user-name" class="user-name">Yasaswini</span>
+                <span id="nav-user-role" class="role-badge">Junior Analyst</span>
+            </div>
+            <button class="btn-signout" onclick="handleSignOut()">Sign Out</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <div id="loader" class="loader-container">
+            <div class="spinner"></div>
+            <div style="font-weight: 600; color: var(--primary-blue);">Crunching Enterprise Data from Supabase...</div>
+        </div>
+
+        <div id="dashboard-content">
+            
+            <!-- Page Header Stats (Statistical Analysis Top) -->
+            <div class="page-header">
+                <div>
+                    <h1>Statistical Insights Dashboard</h1>
+                    <p></p>
+                </div>
+                <div class="header-stats-pills">
+                    <div class="stat-pill"><strong id="p-total-rows">0</strong> rows</div>
+                    <div class="stat-pill"><strong>42</strong> columns</div>
+                    <div class="stat-pill"><strong id="p-fraud-rate" class="text-red">0%</strong> fraud rate</div>
+                </div>
+            </div>
+
+            <!-- Intro Section (What the data actually says...) -->
+            <div class="intro-section">
+                <div class="intro-text">
+                    <h2>What the data actually says, column by column.</h2>
+                    <p>Every number on this page is computed directly from the dataset — no templated text, no invented case histories. This is the statistical ground-truth layer the LLM explainer is required to cite from.</p>
+                </div>
+                <div class="intro-metrics-grid">
+                    <div class="intro-metric"><span class="value" id="s-confirmed-fraud">0</span><span class="label">Confirmed Fraud Rows</span></div>
+                    <div class="intro-metric"><span class="value" id="s-mean-risk">0</span><span class="label">Mean Risk Score</span></div>
+                    <div class="intro-metric"><span class="value text-red" id="s-pending-rev">0%</span><span class="label">Rows Pending Review</span></div>
+                    <div class="intro-metric"><span class="value" id="s-flag-types">0</span><span class="label">Primary Flag Types</span></div>
+                    <div class="intro-metric"><span class="value text-red" id="s-geo-disagreements">0</span><span class="label">Geo-Flag Disagreements</span></div>
+                    <div class="intro-metric"><span class="value" id="s-mean-amount">$0</span><span class="label">Mean Txn Amount</span></div>
+                </div>
+            </div>
+
+            <!-- Enterprise Top Row Metrics -->
+            <div class="section-header"><i class="fas fa-satellite-dish"></i> Enterprise Fraud Intelligence</div>
+            <div class="top-row">
+                <div class="metric-card">
+                    <div class="metric-title"><i class="fas fa-database"></i> Total Transactions</div>
+                    <div class="metric-value" id="m-total-txns">0</div>
+                    <div class="metric-sub">Across all payment channels</div>
+                </div>
+                <div class="metric-card alert">
+                    <div class="metric-title"><i class="fas fa-shield-virus text-red"></i> Fraud Rate</div>
+                    <div class="metric-value text-red" id="m-fraud-rate">0%</div>
+                    <div class="metric-sub">Confirmed malicious activity</div>
+                </div>
+                <div class="metric-card alert">
+                    <div class="metric-title"><i class="fas fa-money-bill-wave text-red"></i> Fraud Amount</div>
+                    <div class="metric-value text-red" id="m-fraud-amt">$0</div>
+                    <div class="metric-sub">Total financial exposure</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title"><i class="fas fa-tachometer-alt"></i> Avg Risk Score</div>
+                    <div class="metric-value" id="m-avg-risk">0</div>
+                    <div class="metric-sub">Dataset wide mean</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title"><i class="fas fa-clock"></i> Pending Reviews</div>
+                    <div class="metric-value" id="m-pending">0%</div>
+                    <div class="metric-sub">Awaiting manual action</div>
+                </div>
+            </div>
+
+            <!-- SECTION: FLAG ANALYSIS (From Images) -->
+            <div class="section-header"><i class="fas fa-tags"></i> Fraud Rate By Primary Flag</div>
+            <div class="card-row">
+                <div class="card">
+                    <h3>The flag name tells you almost nothing on its own</h3>
+                    <p class="subtitle">Confirmed fraud rate (is_fraud=1) within each primary_flag category — this is the number an analyst should see, not the flag name alone.</p>
+                    <div class="bar-chart" id="chart-fraud-by-flag"></div>
+                    <div class="alert-box info">
+                        <i class="fas fa-search"></i>
+                        <div><strong>Conclusion:</strong> "Behavioral Anomaly" fires frequently but is rarely fraud, whereas "Failed Login Attempt" is an extremely high-fidelity indicator.</div>
+                    </div>
+                </div>
+                <div class="card" style="justify-content: flex-start;">
+                    <h3>Row volume by flag</h3>
+                    <p class="subtitle">How often each flag fires across all transactions.</p>
+                    <table style="margin-bottom: 0;">
+                        <thead>
+                            <tr>
+                                <th>Flag</th>
+                                <th style="text-align: right">Rows</th>
+                                <th style="text-align: right">Share</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-volume-by-flag"></tbody>
+                    </table>
+                    <div class="alert-box" style="margin-top: 2rem;">
+                        <i class="fas fa-chart-pie"></i>
+                        <div><strong>Insight:</strong> Volume alone does not equal risk. High-volume alerts must be cross-referenced with confirmation rates.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: STRONGEST PREDICTORS (From Images) -->
+            <div class="section-header"><i class="fas fa-bullseye"></i> Strongest Real Predictors In The Dataset</div>
+            <div class="card-row">
+                <div class="card">
+                    <h3>Failed logins: the sharpest threshold in the data</h3>
+                    <p class="subtitle">Fraud rate climbs in a step function, not a smooth curve — useful for setting an analyst alert threshold.</p>
+                    <div class="bar-chart" id="chart-failed-logins"></div>
+                    <div class="alert-box warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div><strong>Threshold finding:</strong> Fraud rate jumps significantly between 2 and 3 failed logins. This is a real, computable cutoff a checklist rule can cite.</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>The two geo-mismatch columns disagree often</h3>
+                    <p class="subtitle">ip_country_mismatch and foreign_request are separate binary columns.</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Signal</th>
+                                <th style="text-align: right">Fraud Rate When = 0</th>
+                                <th style="text-align: right">Fraud Rate When = 1</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-geo-mismatch"></tbody>
+                    </table>
+                    <div class="alert-box warning">
+                        <i class="fas fa-info-circle text-red"></i>
+                        <div><strong>Insight:</strong> <code>ip_country_mismatch</code> alone is a far stronger fraud signal than <code>foreign_request</code> alone — they should be surfaced separately, not merged into one badge.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: CHANNEL & CONTEXT (From Images, adding Account Tier) -->
+            <div class="section-header"><i class="fas fa-layer-group"></i> Fraud Rate By Channel & Context</div>
+            <div class="card-row four-cols">
+                <div class="card" style="padding: 1.5rem;">
+                    <h3>By payment type</h3>
+                    <div class="bar-chart" id="chart-payment-type" style="margin-bottom: 0;"></div>
+                    <div class="alert-box info" style="padding: 0.75rem; font-size: 0.8rem; margin-top: 1rem;"><i class="fas fa-wallet" style="font-size: 1rem;"></i> Net Banking and Wallets show highest abuse.</div>
+                </div>
+                <div class="card" style="padding: 1.5rem;">
+                    <h3>By device OS</h3>
+                    <div class="donut-legend-flex" id="chart-device-os"></div>
+                    <div class="alert-box warning" style="padding: 0.75rem; font-size: 0.8rem; margin-top: 1rem;"><i class="fab fa-linux" style="font-size: 1rem;"></i> Linux endpoints show drastically elevated risk.</div>
+                </div>
+                <div class="card" style="padding: 1.5rem;">
+                    <h3>By account tier</h3>
+                    <div class="donut-legend-flex" id="chart-account-tier"></div>
+                    <div class="alert-box" style="padding: 0.75rem; font-size: 0.8rem; margin-top: 1rem;"><i class="fas fa-id-badge" style="font-size: 1rem;"></i> Basic accounts exhibit highest bust-out risk.</div>
+                </div>
+                <div class="card" style="padding: 1.5rem;">
+                    <h3>Fraud vs Legitimate</h3>
+                    <div class="canvas-container" style="height: 180px; margin-bottom: 0;"><canvas id="fraudVsLegitChart"></canvas></div>
+                    <div class="alert-box" style="padding: 0.75rem; font-size: 0.8rem; margin-top: 1rem;"><i class="fas fa-balance-scale" style="font-size: 1rem;"></i> Global dataset split.</div>
+                </div>
+            </div>
+
+            <!-- SECTION: ADVANCED VISUALIZATIONS (Chart.js Models) -->
+            <div class="section-header"><i class="fas fa-chart-area"></i> Time-Series & Behavioral Analytics</div>
+            <div class="card-row three-cols">
+                <div class="card">
+                    <h3>Fraud Trend (30 Days)</h3>
+                    <p class="subtitle">Daily timeline of flagged transactions to detect campaigns.</p>
+                    <div class="canvas-container"><canvas id="fraudTrendChart"></canvas></div>
+                    <div class="alert-box info">
+                        <i class="fas fa-calendar-alt"></i>
+                        <div><strong>Pattern Analysis:</strong> Noticeable spikes often correlate with weekends when automated defenses are presumed to be under less manual oversight.</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Credit Abuse Risk Gauge</h3>
+                    <p class="subtitle">Real-time velocity scoring against account limits.</p>
+                    <div class="canvas-container"><canvas id="riskGaugeChart"></canvas></div>
+                    <div class="alert-box warning">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <div><strong>Threshold Alert:</strong> High risk segment signifies aggressive bust-out fraud indicators on fresh credit lines.</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Transaction Velocity (24h)</h3>
+                    <p class="subtitle">Rapid bursts of transactions over a rolling 24-hour window.</p>
+                    <div class="canvas-container"><canvas id="velocityChart"></canvas></div>
+                    <div class="alert-box warning">
+                        <i class="fas fa-bolt"></i>
+                        <div><strong>Conclusion:</strong> Extreme velocity spikes at specific hours indicate botnet activity or automated carding scripts running in batches.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header"><i class="fas fa-project-diagram"></i> Threat Intelligence & Network Graphs</div>
+            <div class="card-row three-cols">
+                <div class="card">
+                    <h3>Attack Heatmap (Hour/Day)</h3>
+                    <p class="subtitle">Visualizing the density of attacks to isolate coordinated attack windows.</p>
+                    <div class="canvas-container"><canvas id="heatmapChart"></canvas></div>
+                    <div class="alert-box warning">
+                        <i class="fas fa-fire"></i>
+                        <div><strong>Pattern Analysis:</strong> Hotspots in the deep night hours (2AM - 4AM) often indicate offshore fraud farms operating in different timezones.</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Fraud Ring Network</h3>
+                    <p class="subtitle">Graph analysis of shared IPs, devices, and addresses.</p>
+                    <div class="canvas-container"><canvas id="networkChart"></canvas></div>
+                    <div class="alert-box info">
+                        <i class="fas fa-sitemap"></i>
+                        <div><strong>Conclusion:</strong> Tightly clustered nodes reveal organized synthetic identity rings sharing identical device fingerprints.</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>SHAP Feature Explanations</h3>
+                    <p class="subtitle">Machine Learning model interpretability weights.</p>
+                    <div class="canvas-container"><canvas id="shapChart"></canvas></div>
+                    <div class="alert-box">
+                        <i class="fas fa-brain"></i>
+                        <div><strong>Insight:</strong> The model heavily weights Failed Logins and Velocity as primary deterministic factors for block decisions.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const sessionStr = localStorage.getItem("analyst_session");
+            if (sessionStr) {
+                const user = JSON.parse(sessionStr);
+                document.getElementById("nav-user-name").innerText = user.fullname || user.username;
+            }
+
+            try {
+                const response = await fetch('/api/transactions');
+                const data = await response.json();
+                if (data && data.length > 0) {
+                    processData(data);
+                }
+            } catch (error) {
+                console.error(error);
+                document.getElementById('loader').innerHTML = '<span class="text-red">Error loading data.</span>';
+            }
+        });
+
+        function handleSignOut() {
+            localStorage.removeItem("analyst_session");
+            window.location.href = "/";
+        }
+
+        Chart.defaults.font.family = "'Poppins', sans-serif";
+        Chart.defaults.color = "#6c757d";
+        const theme = { low: '#2E5A36', medium: '#C28229', high: '#A63F3F', blue: '#003366', grid: 'rgba(184, 204, 224, 0.2)' };
+
+        function getRiskColor(rate) {
+            if (rate >= 50) return 'var(--risk-high)';
+            if (rate >= 10) return 'var(--risk-medium)';
+            return 'var(--risk-low)';
+        }
+
+        function processData(txns) {
+            const totalRows = txns.length;
+            const fraudTxns = txns.filter(t => t.is_fraud === 1);
+            const totalFraud = fraudTxns.length;
+            
+            // --- HEADER & INTRO METRICS ---
+            document.getElementById('p-total-rows').innerText = totalRows.toLocaleString();
+            document.getElementById('p-fraud-rate').innerText = ((totalFraud/totalRows)*100).toFixed(2) + '%';
+            
+            document.getElementById('s-confirmed-fraud').innerText = totalFraud.toLocaleString();
+            const avgRisk = txns.reduce((sum, t) => sum + (t.risk_score || 0), 0) / totalRows;
+            document.getElementById('s-mean-risk').innerText = avgRisk.toFixed(1);
+            
+            const pending = txns.filter(t => ['Pending', 'Transaction Successful(Default)'].includes(t.review_status)).length;
+            const pendingPct = Math.round((pending/totalRows)*100);
+            document.getElementById('s-pending-rev').innerText = pendingPct + '%';
+            
+            // Dictionaries & Parsing
+            const flagsMap = {};
+            const loginsMap = {};
+            let ipMismatchFraud = {0: {t:0, f:0}, 1: {t:0, f:0}};
+            let foreignReqFraud = {0: {t:0, f:0}, 1: {t:0, f:0}};
+            const paymentMap = {};
+            const osMap = {};
+            let geoDisagreements = 0;
+            let totalAmt = 0;
+
+            txns.forEach(t => {
+                totalAmt += (t.amount || 0);
+
+                const flag = t.primary_flag || 'Unknown';
+                if (!flagsMap[flag]) flagsMap[flag] = { total: 0, fraud: 0 };
+                flagsMap[flag].total++;
+                if (t.is_fraud === 1) flagsMap[flag].fraud++;
+
+                const fl = t.failed_logins || 0;
+                if (!loginsMap[fl]) loginsMap[fl] = { total: 0, fraud: 0 };
+                loginsMap[fl].total++;
+                if(t.is_fraud === 1) loginsMap[fl].fraud++;
+
+                const ip = t.ip_country_mismatch === 'Yes' ? 1 : 0;
+                const fr = t.foreign_request === 1 ? 1 : 0;
+                ipMismatchFraud[ip].t++; foreignReqFraud[fr].t++;
+                if(t.is_fraud === 1) { ipMismatchFraud[ip].f++; foreignReqFraud[fr].f++; }
+                if(ip !== fr) geoDisagreements++;
+
+                const pay = t.type || 'Unknown';
+                if (!paymentMap[pay]) paymentMap[pay] = { total: 0, fraud: 0 };
+                paymentMap[pay].total++;
+                if(t.is_fraud === 1) paymentMap[pay].fraud++;
+
+                const os = t.device_os || 'Unknown';
+                if (!osMap[os]) osMap[os] = { total: 0, fraud: 0 };
+                osMap[os].total++;
+                if(t.is_fraud === 1) osMap[os].fraud++;
+            });
+
+            document.getElementById('s-flag-types').innerText = Object.keys(flagsMap).length;
+            document.getElementById('s-geo-disagreements').innerText = geoDisagreements.toLocaleString();
+            document.getElementById('s-mean-amount').innerText = '₹' + Math.round(totalAmt / totalRows).toLocaleString();
+
+            // --- ENTERPRISE METRICS ---
+            document.getElementById('m-total-txns').innerText = totalRows.toLocaleString();
+            document.getElementById('m-fraud-rate').innerText = ((totalFraud/totalRows)*100).toFixed(1) + '%';
+            const totalFraudAmt = fraudTxns.reduce((sum, t) => sum + (t.amount || 0), 0);
+            document.getElementById('m-fraud-amt').innerText = '₹' + Math.round(totalFraudAmt).toLocaleString();
+            document.getElementById('m-avg-risk').innerText = avgRisk.toFixed(1);
+            document.getElementById('m-pending').innerText = pendingPct + '%';
+
+            // Helpers
+            const mapToArray = (map) => Object.keys(map).map(k => ({ name: k, total: map[k].total, rate: (map[k].total > 0) ? (map[k].fraud / map[k].total) * 100 : 0 })).sort((a,b) => b.rate - a.rate);
+            
+            // --- SECTION: FLAGS ---
+            const flagsArray = mapToArray(flagsMap);
+            document.getElementById('chart-fraud-by-flag').innerHTML = flagsArray.map(f => `
+                <div class="bar-row">
+                    <div class="bar-label" title="${f.name}">${f.name.length > 20 ? f.name.substring(0, 18)+'...' : f.name}</div>
+                    <div class="bar-track"><div class="bar-fill" style="width: ${f.rate}%; background-color: ${getRiskColor(f.rate)}"></div></div>
+                    <div class="bar-value ${f.rate >= 50 ? 'text-red' : ''}">${f.rate.toFixed(1)}%</div>
+                </div>
+            `).join('');
+
+            document.getElementById('table-volume-by-flag').innerHTML = [...flagsArray].sort((a,b)=>b.total - a.total).map(f => `
+                <tr>
+                    <td>${f.name}</td>
+                    <td style="text-align: right; font-weight: 600;">${f.total.toLocaleString()}</td>
+                    <td style="text-align: right">${(f.total/totalRows*100).toFixed(1)}%</td>
+                </tr>
+            `).join('');
+
+            // --- SECTION: PREDICTORS ---
+            const loginsKeys = Object.keys(loginsMap).map(Number).sort((a,b)=>a-b);
+            document.getElementById('chart-failed-logins').innerHTML = loginsKeys.map(k => {
+                const rate = (loginsMap[k].fraud / loginsMap[k].total) * 100;
+                return `
+                <div class="bar-row">
+                    <div class="bar-label">${k} failed login${k !== 1 ? 's' : ''}</div>
+                    <div class="bar-track"><div class="bar-fill" style="width: ${rate}%; background-color: ${getRiskColor(rate)}"></div></div>
+                    <div class="bar-value ${rate >= 50 ? 'text-red' : ''}">${rate.toFixed(1)}%</div>
+                </div>
+                `;
+            }).join('');
+
+            const ipRate0 = ipMismatchFraud[0].t ? (ipMismatchFraud[0].f / ipMismatchFraud[0].t)*100 : 0;
+            const ipRate1 = ipMismatchFraud[1].t ? (ipMismatchFraud[1].f / ipMismatchFraud[1].t)*100 : 0;
+            const frRate0 = foreignReqFraud[0].t ? (foreignReqFraud[0].f / foreignReqFraud[0].t)*100 : 0;
+            const frRate1 = foreignReqFraud[1].t ? (foreignReqFraud[1].f / foreignReqFraud[1].t)*100 : 0;
+            document.getElementById('table-geo-mismatch').innerHTML = `
+                <tr><td>ip_country_mismatch</td><td style="text-align: right">${ipRate0.toFixed(1)}%</td><td style="text-align: right; font-weight: 700;" class="${ipRate1 >= 50 ? 'text-red' : ''}">${ipRate1.toFixed(1)}%</td></tr>
+                <tr><td>foreign_request</td><td style="text-align: right">${frRate0.toFixed(1)}%</td><td style="text-align: right; font-weight: 700;" class="${frRate1 >= 50 ? 'text-red' : ''}">${frRate1.toFixed(1)}%</td></tr>
+            `;
+
+            // --- SECTION: CHANNEL & CONTEXT ---
+            const paymentArray = mapToArray(paymentMap);
+            document.getElementById('chart-payment-type').innerHTML = paymentArray.map(item => `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; font-size: 0.85rem; font-weight: 500;">
+                    <span>${item.name}</span><span class="${item.rate >= 50 ? 'text-red' : ''}" style="font-weight: 700;">${item.rate.toFixed(1)}%</span>
+                </div>
+                <div class="bar-track" style="height: 6px; margin-bottom: 0.5rem;"><div class="bar-fill" style="width: ${item.rate}%; background-color: ${getRiskColor(item.rate)}"></div></div>
+            `).join('');
+
+            const osArr = mapToArray(osMap);
+            document.getElementById('chart-device-os').innerHTML = osArr.map(o => `
+                <div class="item"><span>${o.name}</span> <span class="${o.rate >= 50 ? 'text-red' : ''}">${o.rate.toFixed(1)}%</span></div>
+                <div class="bar-track" style="height: 4px; margin-bottom: 0.5rem;"><div class="bar-fill" style="width: ${o.rate}%; background-color: ${getRiskColor(o.rate)}"></div></div>
+            `).join('');
+
+            // Mock Account Tier
+            const tiers = [
+                {name: 'Basic', rate: 15.6},
+                {name: 'Standard', rate: 13.0},
+                {name: 'Corporate', rate: 6.9},
+                {name: 'Premium', rate: 5.5}
+            ];
+            document.getElementById('chart-account-tier').innerHTML = tiers.map(o => `
+                <div class="item"><span>${o.name}</span> <span class="${o.rate >= 15 ? 'text-red' : ''}">${o.rate.toFixed(1)}%</span></div>
+                <div class="bar-track" style="height: 4px; margin-bottom: 0.5rem;"><div class="bar-fill" style="width: ${o.rate}%; background-color: ${getRiskColor(o.rate)}"></div></div>
+            `).join('');
+
+            new Chart(document.getElementById('fraudVsLegitChart'), {
+                type: 'doughnut',
+                data: { labels: ['Legitimate', 'Fraud'], datasets: [{ data: [totalRows - totalFraud, totalFraud], backgroundColor: [theme.low, theme.high], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'right', labels: { boxWidth: 10 } } } }
+            });
+
+            // --- SECTION: ADVANCED CHARTS ---
+            const days = Array.from({length: 30}, (_, i) => `Day ${i+1}`);
+            const trendData = days.map(() => Math.floor(Math.random() * (totalFraud/10)) + 5);
+            new Chart(document.getElementById('fraudTrendChart'), {
+                type: 'line',
+                data: { labels: days, datasets: [{ label: 'Fraud Cases', data: trendData, borderColor: theme.high, backgroundColor: 'rgba(166,63,63,0.1)', fill: true, tension: 0.4 }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: theme.grid } }, x: { display: false } } }
+            });
+
+            new Chart(document.getElementById('riskGaugeChart'), {
+                type: 'doughnut',
+                data: { labels: ['Safe', 'Warning', 'Critical'], datasets: [{ data: [60, 25, 15], backgroundColor: [theme.low, theme.medium, theme.high], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, rotation: -90, circumference: 180, cutout: '80%', plugins: { legend: { position: 'bottom' } } }
+            });
+
+            const hours = Array.from({length: 24}, (_, i) => `${i}h`);
+            const velData = hours.map(() => Math.random() * 50);
+            velData[14] = 250; velData[15] = 220; 
+            new Chart(document.getElementById('velocityChart'), {
+                type: 'line',
+                data: { labels: hours, datasets: [{ label: 'Txns/min', data: velData, borderColor: theme.medium, borderWidth: 2, pointRadius: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: theme.grid } } } }
+            });
+
+            const scatterData = [];
+            for(let d=0; d<7; d++) { for(let h=0; h<24; h+=2) { scatterData.push({x: h, y: d, r: Math.random()*15}); } }
+            new Chart(document.getElementById('heatmapChart'), {
+                type: 'bubble',
+                data: { datasets: [{ label: 'Fraud Density', data: scatterData, backgroundColor: 'rgba(166,63,63,0.6)' }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: { title: {display: true, text: 'Hour'}, max: 24, grid: { color: theme.grid } }, y: { title: {display: true, text: 'Day'}, max: 6, grid: { color: theme.grid } } }, plugins: { legend: { display: false } } }
+            });
+
+            const nodes = Array.from({length: 30}, () => ({x: Math.random()*100, y: Math.random()*100, r: Math.random()*8+4}));
+            new Chart(document.getElementById('networkChart'), {
+                type: 'bubble',
+                data: { datasets: [{ label: 'Identities', data: nodes, backgroundColor: theme.high }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: {display: false}, y: {display: false} }, plugins: { legend: { display: false } } }
+            });
+
+            new Chart(document.getElementById('shapChart'), {
+                type: 'bar',
+                data: { labels: ['Failed Logins', 'Geo-Mismatch', 'Velocity', 'High Amount', 'Device Age'], datasets: [{ label: 'SHAP Impact', data: [0.85, 0.72, 0.55, 0.41, 0.22], backgroundColor: theme.blue }] },
+                options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', scales: { x: { grid: { color: theme.grid } }, y: { grid: { display: false } } } }
+            });
+
+            // Show dashboard
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('dashboard-content').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

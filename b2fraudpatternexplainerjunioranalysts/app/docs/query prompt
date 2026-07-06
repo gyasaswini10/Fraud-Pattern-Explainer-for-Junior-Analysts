@@ -1,0 +1,102 @@
+
+Number of rows:3,000 rows 
+do not code outside app/
+
+b2fraudpatternexplainerjunioranalysts\app\Aitemp_code   code tempoary ai files here only ,not required for application 
+
+
+and think like digital bussinness innovation methodalogy
+
+
+ and also think like  real world not just for project , think like real bussinness  innovation methodalogy and real banks and impelent each working feature and 
+
+
+ do not touch git and 
+ 
+ 
+  and use try to refernce  b2fraudpatternexplainerjunioranalysts\app\docs\temp_theme
+ 
+ 
+ try to store and load from superbase instread of dummy data check the columns and use them if needed 
+ 
+ 
+ 
+  and code only  in app, do not code where ever you want maintain proper modularization,
+  
+  
+  
+   no libary more than 100mb 
+
+
+and superbase dataset is 
+create table public."DataSet" (
+  transaction_id text null,
+  from_account_number text null,
+  to_account_number text null,
+  transaction_time text null,
+  transaction_amount double precision null,
+  payment_type text null,
+  customer_name text null,
+  customer_age bigint null,
+  income bigint null,
+  account_holder_type text null,
+  employment_status text null,
+  housing_status text null,
+  risk_score double precision null,
+  credit_risk_score bigint null,
+  primary_flag text null,
+  is_fraud bigint null,
+  feature_importances jsonb null,
+  review_status text null,
+  ip_country_mismatch bigint null,
+  foreign_request bigint null,
+  failed_logins bigint null,
+  device_age_days bigint null,
+  device_os text null,
+  device_fraud_count bigint null,
+  velocity_6h double precision null,
+  velocity_24h double precision null,
+  velocity_4w double precision null,
+  similarity_rate bigint null,
+  name_email_similarity double precision null,
+  zip_count_4w bigint null,
+  bank_months_count bigint null,
+  has_other_cards bigint null,
+  proposed_credit_limit bigint null,
+  session_length_in_minutes double precision null,
+  reviewed_by text null,
+  date_of_review text null,
+  balance_before_txn double precision null,
+  balance_after_txn double precision null,
+  occupation text null,
+  num_bank_accounts bigint null,
+  num_credit_cards bigint null,
+  num_credit_inquiries bigint null,
+  payment_behaviour text null,
+  credit_utilization_ratio double precision null,
+  prev_address_months_count bigint null,
+  current_address_months_count bigint null,
+  days_since_request double precision null,
+  intended_balcon_amount double precision null,
+  bank_branch_count_8w bigint null,
+  date_of_birth_distinct_emails_4w bigint null,
+  email_is_free bigint null,
+  phone_home_valid bigint null,
+  phone_mobile_valid bigint null,
+  source text null,
+  keep_alive_session bigint null,
+  device_distinct_emails_8w bigint null,
+  month bigint null
+) TABLESPACE pg_default;
+
+
+ask question if conflict in decisons 
+
+
+and follow b2fraudpatternexplainerjunioranalysts\app\docs\Rules\coding
+
+
+
+
+
+
