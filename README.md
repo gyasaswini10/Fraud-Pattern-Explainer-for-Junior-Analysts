@@ -1,8 +1,17 @@
 # Fraud-Pattern-Explainer-for-Junior-Analysts
+# LLD
 [FraudReasoner_LLD.docx](https://github.com/user-attachments/files/31050936/FraudReasoner_LLD.docx)
+# HLD
 [FraudReasoner_HLD.docx](https://github.com/user-attachments/files/31050935/FraudReasoner_HLD.docx)
 
+# Project journey document
 [FraudReasoner_Complete_Project_Journey_Document_3.docx](https://github.com/user-attachments/files/31050931/FraudReasoner_Complete_Project_Journey_Document_3.docx)
+# PPT
+[FraudReasoner  .pptx](https://github.com/user-attachments/files/31051048/FraudReasoner.pptx)
+
+
+# Project demo
+
 
 Website Name: FraudReasoner
 Team Members: 1)Ega Lakshmi Pravalika	2)Goriparthi Bhanu Teja	3)Gurivi Reddy Yasaswini
