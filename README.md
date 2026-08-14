@@ -9,7 +9,7 @@
 # PPT
 [FraudReasoner  .pptx](https://github.com/user-attachments/files/31051048/FraudReasoner.pptx)
 # Demo Video
-[FraudReasoner_Demo.mp4](https://drive.google.com/file/d/1sKcmFEqOuAC0m5tr7q9suts3TAdBU2Sy/view?usp=sharing)
+[FraudReasoner_Demo.mp4](https://github.com/user-attachments/assets/cea297a2-4a98-46b7-8b91-2b13b6891850)
 
 # Project demo
 
