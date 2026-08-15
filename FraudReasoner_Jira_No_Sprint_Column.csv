@@ -1,0 +1,26 @@
+T,Summary,Description,Due,Priority,Epic Name,Due Date
+Task,FR6-1 - Project Initiation and Stakeholder Brainstorming Workshop,"Conduct brainstorming session, identify project objectives, stakeholders, risks, scope and expected deliverables.",01/Jun/26,Highest,DBIM Phase 1 - Problem Identification & Opportunity Analysis,2026-06-05
+Task,FR6-2 - Business Requirements Elicitation and Scope Definition,"Gather business requirements, define functional scope, success criteria and project constraints.",02/Jun/26,High,DBIM Phase 1 - Problem Identification & Opportunity Analysis,2026-06-05
+Task,FR6-3 - DBIM Principles Analysis and Alignment Assessment,Review DBIM principles and align project objectives with digital information management practices.,03/Jun/26,High,DBIM Phase 1 - Problem Identification & Opportunity Analysis,2026-06-05
+Task,FR6-4 - Solution Architecture Planning and Technical Feasibility Review,Prepare architecture design and assess technical feasibility of the proposed solution.,04/Jun/26,Medium,DBIM Phase 1 - Problem Identification & Opportunity Analysis,2026-06-05
+Task,FR6-5 - Project Proposal and Executive Presentation Preparation,"Create project proposal, presentation deck and supporting documentation.",05/Jun/26,Medium,DBIM Phase 1 - Problem Identification & Opportunity Analysis,2026-06-05
+Task,FR6-6 - Team Kickoff Meeting and Responsibility Allocation,Conduct kickoff meeting and assign responsibilities among team members.,06/Jun/26,Medium,DBIM Phase 2 - Requirements & Business Modeling,2026-06-10
+Task,FR6-7 - Sprint Planning and Jira Project Configuration,"Create sprint plan, configure Jira workflow and define milestones.",07/Jun/26,Low,DBIM Phase 2 - Requirements & Business Modeling,2026-06-10
+Task,FR6-8 - User Journey Mapping and Interface Wireframe Design,"Design user workflows, dashboard structure and interface wireframes.",08/Jun/26,Highest,DBIM Phase 2 - Requirements & Business Modeling,2026-06-10
+Task,FR6-9 - Database Schema Design and API Specification,Design database schema and document API specifications.,09/Jun/26,High,DBIM Phase 2 - Requirements & Business Modeling,2026-06-10
+Task,FR6-10 - Development Data Ingestion Pipeline,Implement CSV and Kafka ingestion workflows.,10/Jun/26,High,DBIM Phase 2 - Requirements & Business Modeling,2026-06-10
+Task,FR6-11 - Development Fraud Feature Schema,Develop fraud feature schema and validation logic.,11/Jun/26,Medium,DBIM Phase 3 - Solution Design & Architecture,2026-06-15
+Task,FR6-12 - Development Data Validation Framework,Implement data quality checks and validation framework.,12/Jun/26,Medium,DBIM Phase 3 - Solution Design & Architecture,2026-06-15
+Task,FR6-13 - Development Storage and Audit Logging Module,Develop persistence layer and audit logging capabilities.,13/Jun/26,Medium,DBIM Phase 3 - Solution Design & Architecture,2026-06-15
+Task,FR6-14 - Development Feature Engineering Engine,Create transformation and feature engineering workflows.,14/Jun/26,Low,DBIM Phase 3 - Solution Design & Architecture,2026-06-15
+Task,FR6-15 - Development XGBoost Model Training,Train and evaluate fraud classification model.,15/Jun/26,Highest,DBIM Phase 3 - Solution Design & Architecture,2026-06-15
+Task,FR6-16 - Development SHAP Explainability Layer,Implement explainable AI outputs for model predictions.,16/Jun/26,High,DBIM Phase 4 - Development & Implementation,2026-06-20
+Task,FR6-17 - Development REST API Integration,Integrate backend services and prediction APIs.,17/Jun/26,High,DBIM Phase 4 - Development & Implementation,2026-06-20
+Task,FR6-18 - Development LLM Explanation Engine,Generate analyst-friendly fraud explanations.,18/Jun/26,Medium,DBIM Phase 4 - Development & Implementation,2026-06-20
+Task,FR6-19 - Development React Dashboard Integration,Connect frontend dashboard with backend services.,19/Jun/26,Medium,DBIM Phase 4 - Development & Implementation,2026-06-20
+Task,FR6-20 - Monitoring Logging and Observability Setup,"Configure monitoring, logging and tracing.",20/Jun/26,Medium,DBIM Phase 4 - Development & Implementation,2026-06-20
+Task,FR6-21 - Monitoring Model Drift Detection,Monitor model performance and drift metrics.,21/Jun/26,Low,"DBIM Phase 5 - Testing, Validation & Deployment",2026-06-25
+Task,FR6-22 - Monitoring Audit and Compliance Tracking,Implement audit trail and compliance controls.,22/Jun/26,Highest,"DBIM Phase 5 - Testing, Validation & Deployment",2026-06-25
+Task,FR6-23 - System Integration Testing,Execute integration testing and resolve defects.,23/Jun/26,High,"DBIM Phase 5 - Testing, Validation & Deployment",2026-06-25
+Task,FR6-24 - Model Optimization and Iteration,Optimize performance and improve model quality.,24/Jun/26,High,"DBIM Phase 5 - Testing, Validation & Deployment",2026-06-25
+Task,FR6-25 - Final Documentation and Project Delivery,"Prepare final report, demonstration and project handover.",25/Jun/26,Medium,"DBIM Phase 5 - Testing, Validation & Deployment",2026-06-25
